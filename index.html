@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>周末吃什么 · 两人私人菜单</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"PingFang SC"', '"Hiragino Sans GB"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            paper: '#FFFDF9',
+            oat: '#F2ECE3',
+            roast: '#2E241E',
+            taupe: '#756960',
+            muted: '#A69B92',
+            terra: {
+              DEFAULT: '#B85D43',
+              dark: '#9E4B34',
+              soft: '#F6EAE5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html, body {
+      background-color: #FAF7F2;
+      color: #2E241E;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .pb-safe {
+      padding-bottom: calc(0.625rem + var(--safe-bottom));
+    }
+    .pt-safe {
+      padding-top: calc(0.875rem + var(--safe-top));
+    }
+    .main-pad-bottom {
+      padding-bottom: calc(6.5rem + var(--safe-bottom));
+    }
+
+    /* 隐藏滚动条 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 高质感卡片与细边框 */
+    .editorial-card {
+      background-color: #FFFDF9;
+      border-radius: 20px;
+      border: 1px solid rgba(46, 36, 30, 0.07);
+      box-shadow: 0 4px 20px rgba(46, 36, 30, 0.035);
+    }
+
+    .editorial-card-warm {
+      background-color: #FFFDF9;
+      border-radius: 20px;
+      border: 1px solid rgba(184, 93, 67, 0.24);
+      box-shadow: 0 6px 24px rgba(184, 93, 67, 0.06);
+    }
+
+    /* iOS 毛玻璃导航与顶栏 */
+    .ios-glass-top {
+      background-color: rgba(250, 247, 242, 0.84);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(46, 36, 30, 0.06);
+    }
+    .ios-glass-bottom {
+      background-color: rgba(255, 253, 249, 0.86);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(46, 36, 30, 0.07);
+    }
+
+    /* 克制细腻的按钮触感 */
+    .pill-btn {
+      border-radius: 9999px;
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .pill-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    /* 轻柔数字跳动 */
+    @keyframes gentlePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: gentlePop 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* 摇一摇克制晃动 */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-6px) rotate(-3deg); }
+      40% { transform: translateX(6px) rotate(3deg); }
+      60% { transform: translateX(-4px) rotate(-2deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out infinite;
+    }
+
+    /* 卡片平滑浮现 */
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in {
+      animation: cardFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 底部抽屉滑入 */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-sheet {
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-terra-soft selection:text-roast">
+
+  <!-- 全局轻提示 Toast -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-[88%] max-w-xs"></div>
+
+  <!-- 1. 极简房间入口页（绝对零账号体系） -->
+  <div id="entry-view" class="hidden min-h-screen flex flex-col justify-center items-center px-6 py-12 bg-cream">
+    <div class="w-full max-w-sm editorial-card p-7">
+      <div class="w-12 h-12 rounded-full bg-terra-soft text-terra flex items-center justify-center mb-5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+      </div>
+
+      <h1 class="text-[26px] font-bold text-roast tracking-[-0.02em] leading-tight">周末吃什么</h1>
+      <p class="text-[15px] text-taupe mt-2 leading-[1.7]">
+        两个人的私人菜单与灵感点菜本。无需注册登录，输入同一个房间码即可实时同步。
+      </p>
+
+      <div class="mt-8">
+        <button id="btn-create-room" class="pill-btn w-full py-3.5 px-6 bg-terra hover:bg-terra-dark text-paper font-medium text-[15px] flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          <span>创建新房间</span>
+        </button>
+        <p class="text-[12px] text-muted text-center mt-2.5">生成 3 词简短房间码，发给另一半即可共享</p>
+      </div>
+
+      <div class="relative my-7 flex items-center justify-center">
+        <div class="border-t border-roast/10 w-full"></div>
+        <span class="bg-paper px-3 text-[12px] text-muted shrink-0">或加入已有房间</span>
+        <div class="border-t border-roast/10 w-full"></div>
+      </div>
+
+      <form id="form-join-room" class="space-y-3">
+        <input
+          id="input-join-code"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="例如 warm-fig-bowl"
+          class="w-full px-5 py-3.5 rounded-full bg-oat text-roast placeholder:text-muted text-center text-[15px] focus:outline-none focus:ring-2 focus:ring-terra/30 transition"
+        />
+        <button type="submit" class="pill-btn w-full py-3.5 px-6 bg-roast hover:bg-roast/90 text-paper font-medium text-[15px]">
+          进入房间
+        </button>
+      </form>
+    </div>
+    <p class="text-[12px] text-muted mt-6">不收集任何个人信息 · 房间码即唯一凭证</p>
+  </div>
+
+  <!-- 2. 主应用容器 -->
+  <div id="app-view" class="hidden min-h-screen max-w-lg mx-auto relative flex flex-col">
+    <!-- 顶部毛玻璃导航栏 -->
+    <header class="sticky top-0 z-30 ios-glass-top px-5 pt-safe pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btn-room-pill" class="pill-btn inline-flex items-center gap-2 px-3.5 py-1.5 bg-paper border border-roast/10 text-[13px] font-medium text-roast">
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-[#6E8B74]"></span>
+          <span id="header-room-code" class="font-mono tracking-tight max-w-[140px] truncate">---</span>
+          <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        </button>
+
+        <button id="btn-open-tags" class="pill-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-paper border border-roast/10 text-[13px] font-medium text-taupe hover:text-roast" title="管理自定义标签">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+          </svg>
+          <span>标签</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区域（充足四周留白） -->
+    <main id="main-content" class="flex-1 px-5 pt-5 main-pad-bottom space-y-5">
+      <!-- 动态渲染 -->
+    </main>
+
+    <!-- 底部 iOS 毛玻璃 3 Tab 导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 ios-glass-bottom pb-safe">
+      <div class="max-w-lg mx-auto grid grid-cols-3 px-4 pt-2">
+        <button data-tab="weekend" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-[11px] font-medium">周末清单</span>
+        </button>
+
+        <button data-tab="shake" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+          </svg>
+          <span class="text-[11px] font-medium">摇一摇</span>
+        </button>
+
+        <button data-tab="all" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <span class="text-[11px] font-medium">全部菜品</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 底部抽屉 Bottom Sheet 容器 -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden">
+    <div id="modal-backdrop" class="absolute inset-0 bg-roast/35 backdrop-blur-[2px] transition-opacity"></div>
+    <div id="modal-panel" class="absolute inset-x-0 bottom-0 max-w-lg mx-auto bg-paper rounded-t-[24px] shadow-2xl max-h-[90vh] flex flex-col animate-sheet overflow-hidden border-t border-roast/10">
+      <!-- 动态注入 -->
+    </div>
+  </div>
+
+  <!-- 应用核心逻辑（不前置加载海外脚本，确保国内手机免梯子秒开） -->
+  <script type="module">
+    // ==========================================
+    // 1. 低饱和大地色系标签与常用美食 Emoji 集合
+    // ==========================================
+    const EARTH_TAG_COLORS = [
+      { id: 'terracotta', label: '陶土粉', bg: '#F6EAE5', text: '#9A4A35', border: 'rgba(184,93,67,0.18)' },
+      { id: 'sage', label: '鼠尾草', bg: '#ECF1EC', text: '#4B6350', border: 'rgba(75,99,80,0.18)' },
+      { id: 'sand', label: '暖沙色', bg: '#F4EDE1', text: '#806543', border: 'rgba(128,101,67,0.18)' },
+      { id: 'oat', label: '浅燕麦', bg: '#EFEAE3', text: '#5E534B', border: 'rgba(94,83,75,0.16)' },
+      { id: 'slate', label: '雾灰蓝', bg: '#EBEEF2', text: '#4C5B6B', border: 'rgba(76,91,107,0.18)' },
+    ];
+
+    const FOOD_EMOJIS = ['🥘', '🍲', '🌶️', '🐟', '🥩', '🍅', '🥣', '🍜', '🍔', '🧋', '🍗', '🍰', '🥗', '🥟'];
+
+    const WORD_BANK_1 = ['warm', 'soft', 'cozy', 'calm', 'slow', 'mild', 'pure', 'neat', 'kind', 'fresh', 'light', 'sweet'];
+    const WORD_BANK_2 = ['fig', 'oat', 'tea', 'pear', 'plum', 'sage', 'mint', 'corn', 'bean', 'rice', 'tart', 'soup'];
+    const WORD_BANK_3 = ['bowl', 'table', 'home', 'dish', 'nook', 'oven', 'pot', 'cup', 'menu', 'room', 'plate', 'time'];
+
+    const LOCAL_ROOM_KEY = 'weekend_menu_last_room_v2';
+    const LOCAL_DATA_PREFIX = 'weekend_menu_room_data_v2_';
+
+    // ==========================================
+    // 2. 应用状态
+    // ==========================================
+    let db = null;
+    let auth = null;
+    let fsApi = null;
+    let isCloudMode = false;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'couple-editorial-menu';
+    let unsubscribeRoom = null;
+
+    let currentRoomCode = '';
+    let activeTab = 'weekend'; // 'weekend' | 'shake' | 'all'
+    let searchQuery = '';
+    let allTagFilter = '全部';
+    let shakeTagFilter = '全部';
+    let isShaking = false;
+    let shakeResultDish = null;
+    let motionEnabled = false;
+    let lastShakeTime = 0;
+    let currentFormImageUrl = '';
+    let currentFormEmoji = '🥘';
+    let pendingConfirmCallback = null;
+
+    // 天气与温度推荐状态（支持实时定位获取 + 手动调节预览）
+    const WEATHER_CONDITIONS = {
+      sunny: { label: '晴朗', emoji: '☀️' },
+      cloudy: { label: '多云', emoji: '⛅' },
+      rainy: { label: '下雨', emoji: '🌧️' },
+      windy: { label: '大风降温', emoji: '🌬️' }
+    };
+
+    let weatherState = {
+      temp: 14,
+      condition: 'cloudy',
+      sourceLabel: '点击定位或手动调节',
+      isLocating: false,
+      recSeed: 0
+    };
+
+    let roomData = null;
+
+    // ==========================================
+    // 3. 工具函数
+    // ==========================================
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function generateRoomCode() {
+      const w1 = WORD_BANK_1[Math.floor(Math.random() * WORD_BANK_1.length)];
+      const w2 = WORD_BANK_2[Math.floor(Math.random() * WORD_BANK_2.length)];
+      const w3 = WORD_BANK_3[Math.floor(Math.random() * WORD_BANK_3.length)];
+      return `${w1}-${w2}-${w3}`;
+    }
+
+    function normalizeRoomCode(raw) {
+      return (raw || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    }
+
+    function extractUrl(text) {
+      if (!text) return '';
+      const match = text.match(/https?:\/\/[^\s\u4e00-\u9fa5"'<>]+/i);
+      return match ? match[0].replace(/[.,;!?，。；！？）】》]+$/, '') : text.trim();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-full bg-roast text-paper text-[13px] font-medium shadow-lg transition-all duration-300 opacity-0 translate-y-[-6px] text-center';
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', 'translate-y-[-6px]');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-[-6px]');
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    function getWeekendCountdown() {
+      const day = new Date().getDay(); // 0=周日, 6=周六
+      if (day === 6 || day === 0) {
+        return { label: '就是本周末 · 尽情开吃', autoHeatBase: 5 };
+      }
+      const daysLeft = 6 - day;
+      if (daysLeft === 1) {
+        return { label: '明天就是周末啦', autoHeatBase: 4 };
+      }
+      if (daysLeft === 2) {
+        return { label: '距离周末还有 2 天', autoHeatBase: 3 };
+      }
+      if (daysLeft === 3) {
+        return { label: '距离周末还有 3 天', autoHeatBase: 2 };
+      }
+      return { label: `距离周末还有 ${daysLeft} 天`, autoHeatBase: 1 };
+    }
+
+    function getTagStyle(colorId) {
+      return EARTH_TAG_COLORS.find(c => c.id === colorId) || EARTH_TAG_COLORS[0];
+    }
+
+    /**
+     * 统一渲染菜品图片或优雅的 Emoji 占位容器
+     * 图片加载失败时自动无缝回退为 Emoji 占位
+     */
+    function renderDishMedia(dish, boxClass = 'w-16 h-16 rounded-[14px]', emojiClass = 'text-2xl') {
+      const fallbackEmoji = escapeHtml(dish.emoji || (dish.type === 'takeout' ? '🍔' : '🥘'));
+      const url = (dish.imageUrl || '').trim();
+      if (!url) {
+        return `
+          <div class="${boxClass} bg-oat border border-roast/[0.06] flex items-center justify-center shrink-0 select-none">
+            <span class="${emojiClass} leading-none">${fallbackEmoji}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="${boxClass} bg-oat border border-roast/[0.06] relative overflow-hidden shrink-0 flex items-center justify-center select-none">
+          <img
+            src="${escapeHtml(url)}"
+            alt="${escapeHtml(dish.name)}"
+            loading="lazy"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+          />
+          <span class="hidden ${emojiClass} leading-none">${fallbackEmoji}</span>
+        </div>
+      `;
+    }
+
+    function renderTagPills(tagIds = [], maxCount = 3) {
+      const allTags = roomData?.customDimension?.tags || [];
+      const matched = tagIds
+        .map(id => allTags.find(t => t.id === id))
+        .filter(Boolean)
+        .slice(0, maxCount);
+
+      if (!matched.length) return '';
+      return matched.map(t => {
+        const st = getTagStyle(t.color);
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium" style="background:${st.bg};color:${st.text};border:1px solid ${st.border};">${escapeHtml(t.name)}</span>`;
+      }).join('');
+    }
+
+    // ==========================================
+    // 3.5 天气温度与推荐菜逻辑
+    // ==========================================
+    function getWeatherRecommendationContext() {
+      const { temp, condition } = weatherState;
+      if (condition === 'rainy') {
+        return {
+          mode: 'rainy',
+          badge: '雨天暖胃',
+          reason: temp <= 16
+            ? '又冷又下雨，最适合热乎汤煲、火锅或一锅出焖饭'
+            : '下雨天不想折腾，来点暖胃热菜或舒心外食吧'
+        };
+      }
+      if (temp <= 14 || condition === 'windy') {
+        return {
+          mode: 'cold',
+          badge: '降温暖身',
+          reason: '气温偏凉，推荐热气腾腾的炖汤、煲仔饭、热辣小炒或火锅'
+        };
+      }
+      if (temp >= 26) {
+        return {
+          mode: 'hot',
+          badge: '清爽解暑',
+          reason: '天气偏热，推荐清蒸少油烟、凉拌开胃菜或冰爽饮品'
+        };
+      }
+      return {
+        mode: 'mild',
+        badge: '宜人好胃口',
+        reason: '温度刚刚好，家常下饭菜、空气炸锅小食或周末小聚都很合适'
+      };
+    }
+
+    function getWeatherRecommendedDishes(count = 3) {
+      const dishes = (roomData?.dishes || []).filter(d => !(d.tagIds || []).includes('tag_baby'));
+      if (!dishes.length) return [];
+      const ctx = getWeatherRecommendationContext();
+
+      let matched = dishes.filter(d => Array.isArray(d.weatherTags) && d.weatherTags.includes(ctx.mode));
+      if (matched.length < count) {
+        const rest = dishes.filter(d => !matched.includes(d));
+        matched = matched.concat(rest);
+      }
+
+      const start = (weatherState.recSeed * count) % matched.length;
+      const result = [];
+      for (let i = 0; i < Math.min(count, matched.length); i++) {
+        result.push(matched[(start + i) % matched.length]);
+      }
+      return result;
+    }
+
+    function mapWmoCodeToCondition(code) {
+      if (code === 0 || code === 1) return 'sunny';
+      if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rainy';
+      return 'cloudy';
+    }
+
+    async function fetchLocalWeather() {
+      if (weatherState.isLocating) return;
+      if (!navigator.geolocation) {
+        showToast('当前浏览器不支持定位，可点击「调节」手动设置温度');
+        return;
+      }
+
+      weatherState.isLocating = true;
+      renderCurrentView();
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&current=temperature_2m,weather_code&timezone=auto`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('weather fetch failed');
+            const data = await res.json();
+            if (data?.current && typeof data.current.temperature_2m === 'number') {
+              weatherState.temp = Math.round(data.current.temperature_2m);
+              weatherState.condition = mapWmoCodeToCondition(data.current.weather_code);
+              weatherState.sourceLabel = '当前位置实况';
+              weatherState.recSeed = 0;
+              showToast(`已更新天气：${weatherState.temp}°C ${WEATHER_CONDITIONS[weatherState.condition].label}`);
+            } else {
+              showToast('获取天气失败，可手动调节温度');
+            }
+          } catch (err) {
+            showToast('网络获取天气失败，可手动调节温度');
+          } finally {
+            weatherState.isLocating = false;
+            renderCurrentView();
+          }
+        },
+        () => {
+          weatherState.isLocating = false;
+          renderCurrentView();
+          showToast('未获得定位权限，可点击「调节」手动设置温度');
+        },
+        { timeout: 8000, maximumAge: 600000 }
+      );
+    }
+
+    // ==========================================
+    // 4. 初始示例数据（36 道混合菜品：粤菜 8 + 湘菜 8 + 新式 8 + 宝宝辅食 6 + 外食 6）
+    // ==========================================
+    const CATALOG_VERSION = 3;
+
+    function getDefaultDishes() {
+      return [
+        // --- 粤菜（8 道） ---
+        {
+          id: 'dish_yue_1',
+          type: 'home',
+          name: '广式白切鸡',
+          imageUrl: '',
+          emoji: '🍗',
+          ingredients: '清远鸡/三黄鸡 半只\n沙姜或老姜 1大块、香葱 1把\n花生油 3勺、盐适量',
+          steps: '1. 姜葱切极细蓉，加盐拌匀，淋入烧至冒烟的热花生油激香制成姜葱蘸料。\n2. 汤锅水微沸，提鸡颈三提三放后转极小火微浸 15 分钟，关火焖 10 分钟。\n3. 捞出立刻浸入冰水 10 分钟使鸡皮爽脆，斩件配姜葱料食用。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_light', 'tag_ritual'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_yue_2',
+          type: 'home',
+          name: '豉汁蒸排骨',
+          imageUrl: '',
+          emoji: '🥩',
+          ingredients: '肋排 400g\n阳江豆豉 1勺、蒜末 2勺\n玉米淀粉 1.5勺、生抽 1勺、蚝油半勺、白糖少许、花生油 1勺',
+          steps: '1. 排骨斩小块彻底泡洗去血水，厨房纸吸干。\n2. 豆豉冲净稍切碎，与蒜末、调味料和淀粉抓匀排骨，最后封一层花生油腌 20 分钟。\n3. 平铺盘中（可垫芋头或南瓜），水开大火蒸 18 分钟即可。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_light'],
+          weatherTags: ['mild', 'rainy', 'cold']
+        },
+        {
+          id: 'dish_yue_3',
+          type: 'home',
+          name: '清蒸鲈鱼',
+          imageUrl: '',
+          emoji: '🐟',
+          ingredients: '鲜活海鲈鱼 1条（约 1 斤）\n姜片、葱丝、红椒丝\n蒸鱼豉油 2勺、花生油 2勺',
+          steps: '1. 鲈鱼洗净背上划两刀，盘底垫葱段姜片放上鱼。\n2. 水沸上锅大火蒸 8 分钟，关火虚蒸 2 分钟。\n3. 倒掉盘中腥水，铺满新鲜葱丝，淋滚烫热油激香，沿盘边淋蒸鱼豉油。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_light', 'tag_quick'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_yue_4',
+          type: 'home',
+          name: '广式腊味煲仔饭',
+          imageUrl: '',
+          emoji: '🥘',
+          ingredients: '丝苗米 2杯\n广式腊肠 2根、腊肉 1小块\n菜心 4棵、鸡蛋 1个\n煲仔饭酱油（生抽+老抽+蚝油+少许糖和温水）',
+          steps: '1. 丝苗米浸泡 30 分钟，砂锅刷薄油，米水比例 1:1.2 大火煮开转小火。\n2. 煮至表面出现蜂窝孔，码上腊肠腊肉片和鸡蛋，盖盖小火焖 10 分钟。\n3. 沿锅边淋一圈油转大火 30 秒出锅巴，放烫熟菜心淋酱油拌匀。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_ritual'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_yue_5',
+          type: 'home',
+          name: '干炒牛河',
+          imageUrl: '',
+          emoji: '🍜',
+          ingredients: '河粉 400g、牛里脊 150g\n绿豆芽 1把、韭黄 1小把、洋葱丝\n生抽 1.5勺、老抽半勺、白胡椒粉',
+          steps: '1. 牛肉逆纹切薄片，加生抽、淀粉、油腌制，滑炒至七成熟盛出。\n2. 热锅少油下河粉抖散，加老抽生抽中大火快速翻炒上色。\n3. 倒入豆芽、韭黄和牛肉大火猛炒 30 秒出锅气。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['mild', 'cold']
+        },
+        {
+          id: 'dish_yue_6',
+          type: 'home',
+          name: '蜜汁叉烧',
+          imageUrl: '',
+          emoji: '🍖',
+          ingredients: '梅头肉 500g\n叉烧酱 3勺、蚝油 1勺、生抽 1勺、料酒 1勺、蜂蜜 2勺、蒜末',
+          steps: '1. 梅头肉切长条，用叉子扎小孔，与除蜂蜜外的调料抓匀冷藏腌制过夜。\n2. 烤箱 200°C 或空气炸锅 180°C 烤 15 分钟，翻面刷一层蜂蜜水。\n3. 再烤 10~12 分钟至边缘微焦出焦糖色，静置 5 分钟切片。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_ritual'],
+          weatherTags: ['mild', 'cold']
+        },
+        {
+          id: 'dish_yue_7',
+          type: 'home',
+          name: '蒜蓉蒸丝瓜',
+          imageUrl: '',
+          emoji: '🥒',
+          ingredients: '嫩丝瓜 2根\n大蒜 1头、小米辣半个（可选）\n生抽 1.5勺、蚝油半勺、白糖少许',
+          steps: '1. 蒜蓉一半用油小火炸至微黄，与另一半生蒜混合加生抽蚝油拌成金银蒜蓉。\n2. 丝瓜去皮切段码盘，每块铺上蒜蓉。\n3. 水开大火蒸 5 分钟即可，清甜多汁无油烟。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_light', 'tag_quick'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_yue_8',
+          type: 'home',
+          name: '广式老火例汤（玉米胡萝卜筒骨）',
+          imageUrl: '',
+          emoji: '🍲',
+          ingredients: '猪筒骨/排骨 500g\n甜玉米 1根、胡萝卜 1根、马蹄 6颗\n生姜 3片、蜜枣 1颗',
+          steps: '1. 筒骨冷水下锅加姜片料酒焯水洗净浮沫。\n2. 砂锅加足量清水，放入筒骨、玉米段、胡萝卜块、马蹄、蜜枣和姜片。\n3. 大火烧开转最小火慢煲 1.5 小时，出锅前只加盐调味即可。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_light', 'tag_ritual'],
+          weatherTags: ['cold', 'rainy']
+        },
+
+        // --- 湘菜 / 辣味（8 道） ---
+        {
+          id: 'dish_xiang_1',
+          type: 'home',
+          name: '湖南剁椒鱼头',
+          imageUrl: '',
+          emoji: '🌶️',
+          ingredients: '雄鱼头 1个（对半剖开）\n湖南剁椒 3大勺、蒜末、姜末、豆豉\n蒸鱼豉油 2勺、啤酒 2勺、葱花',
+          steps: '1. 鱼头洗净去黑膜，用盐、白胡椒和啤酒涂抹腌制 15 分钟。\n2. 剁椒配蒜末姜末炒香，均匀铺满鱼头表面。\n3. 水开大火蒸 12~15 分钟，撒葱花淋热油，拌面条也是一绝。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_ritual'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_xiang_2',
+          type: 'home',
+          name: '小炒黄牛肉',
+          imageUrl: '',
+          emoji: '🥩',
+          ingredients: '吊龙/嫩牛肉 300g\n小米辣 4个、野山椒 5颗、香菜 1把、蒜末、姜丝\n生抽、蚝油、老抽少许',
+          steps: '1. 牛肉切薄片，加生抽、白胡椒和食用油抓匀（不放太多淀粉更爽口）。\n2. 锅烧极热下油，爆香蒜末、姜丝和小米辣、泡椒。\n3. 大火下牛肉快速滑散 20 秒，撒香菜段翻炒两下立刻出锅。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_xiang_3',
+          type: 'home',
+          name: '农家辣椒炒肉',
+          imageUrl: '',
+          emoji: '🌶️',
+          ingredients: '前腿梅花肉 300g\n螺丝椒 6个\n拍蒜、豆豉少许\n生抽 1.5勺、老抽半勺、蚝油 1勺',
+          steps: '1. 瘦肉切薄片加生抽抓匀，肥肉单独切出。\n2. 干锅不放油把螺丝椒加少许盐煸出虎皮，盛出备用。\n3. 煸出肥肉猪油，下拍蒜豆豉爆香，大火快炒瘦肉变色，倒回辣椒调味翻炒出锅。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['mild', 'cold', 'rainy']
+        },
+        {
+          id: 'dish_xiang_4',
+          type: 'home',
+          name: '长沙口味虾',
+          imageUrl: '',
+          emoji: '🦞',
+          ingredients: '小龙虾 2斤（洗净去虾线）\n紫苏 1大把、大蒜 1头、生姜、干辣椒、八角桂皮\n啤酒 1罐、郫县豆瓣酱 1.5勺',
+          steps: '1. 热油宽油将小龙虾炸/煸至壳变红卷曲捞出。\n2. 留底油炒香葱姜蒜、干辣椒和豆瓣酱出红油，倒入小龙虾翻炒。\n3. 倒入一罐啤酒没过龙虾，加生抽蚝油白糖中火焖 12 分钟，出锅前撒一大把紫苏。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_ritual', 'tag_guilt'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_xiang_5',
+          type: 'home',
+          name: '擂辣椒皮蛋',
+          imageUrl: '',
+          emoji: '🫑',
+          ingredients: '青辣椒/樟树港椒 5根\n松花皮蛋 3个\n大蒜 4瓣、生抽 1.5勺、香醋 1勺、香油 1勺',
+          steps: '1. 青椒干锅不放油小火压扁煸至两面起黑虎皮，撕去焦皮切段。\n2. 蒜瓣与青椒放入研钵（或大碗用擀面杖）加盐捣碎出汁。\n3. 放入剥好的皮蛋粗略捣散，淋生抽、香醋、香油拌匀，开胃下饭神器。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_light'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_xiang_6',
+          type: 'home',
+          name: '酸豆角炒肉末',
+          imageUrl: '',
+          emoji: '🥢',
+          ingredients: '坛子酸豆角 200g\n猪前腿肉末 150g\n小米辣 3个、蒜末、生抽 1勺、白糖少许',
+          steps: '1. 酸豆角泡水 10 分钟去多余咸味，切碎后干锅煸干水汽盛出。\n2. 热油下肉末炒散至微焦，加蒜末、小米辣和生抽炒香。\n3. 倒入酸豆角大火翻炒均匀，配米饭或白粥都能吃两碗。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['hot', 'mild', 'rainy']
+        },
+        {
+          id: 'dish_xiang_7',
+          type: 'home',
+          name: '香辣鸡杂',
+          imageUrl: '',
+          emoji: '🌶️',
+          ingredients: '鸡胗鸡心 350g\n泡椒、泡姜、酸萝卜丁\n青红椒圈、蒜苗段、料酒、生抽',
+          steps: '1. 鸡胗切花刀加盐和淀粉揉洗干净，焯水 15 秒立刻捞出控干。\n2. 热油爆香泡姜、泡椒和酸萝卜丁，倒入鸡杂大火快炒。\n3. 沿锅边烹料酒，加生抽蚝油与蒜苗段翻炒 30 秒出锅。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_xiang_8',
+          type: 'home',
+          name: '干锅有机花菜',
+          imageUrl: '',
+          emoji: '🥦',
+          ingredients: '有机散花菜 1颗\n五花肉 100g\n干辣椒、蒜片、豆瓣酱半勺、生抽 1勺、青蒜段',
+          steps: '1. 花菜掰小朵用淡盐水泡洗，控干水分（不用焯水更脆）。\n2. 五花肉小火煸出猪油，下蒜片干辣椒和半勺豆瓣酱炒香。\n3. 倒入花菜中大火耐心煸炒至边缘微焦发软，淋生抽撒青蒜出锅。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['cold', 'mild', 'rainy']
+        },
+
+        // --- 新式菜 / 没做过的快手居家菜（8 道） ---
+        {
+          id: 'dish_new_1',
+          type: 'home',
+          name: '空气炸锅蒜香鸡翅',
+          imageUrl: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍗',
+          ingredients: '鸡中翅 10个\n蒜末 2大勺、生抽 2勺、蚝油 1勺、料酒 1勺、黑胡椒碎',
+          steps: '1. 鸡翅两面划两刀，与所有调料抓匀冷藏腌制 30 分钟以上。\n2. 鸡翅摆入空气炸锅，180°C 烤 12 分钟。\n3. 翻面后再 190°C 烤 6 分钟至外皮金黄微脆，零油烟超省事。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_guilt'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_new_2',
+          type: 'home',
+          name: '番茄牛肉一锅焖饭',
+          imageUrl: '',
+          emoji: '🍅',
+          ingredients: '大米 2杯、大番茄 2个\n肥牛卷 200g、玉米粒、青豆、口蘑\n生抽 2勺、蚝油 1勺、黑胡椒、橄榄油',
+          steps: '1. 大米洗净入电饭锅，加比平时略少的水，拌入生抽蚝油和一勺油。\n2. 番茄划十字放中间，周围铺满口蘑、玉米粒和焯过水的肥牛卷。\n3. 按正常煮饭键，跳闸后捣碎番茄撒黑胡椒拌匀，一锅出连菜带饭。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_light'],
+          weatherTags: ['rainy', 'cold', 'mild']
+        },
+        {
+          id: 'dish_new_3',
+          type: 'home',
+          name: '奶油培根意面',
+          imageUrl: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍝',
+          ingredients: '意大利面 200g\n培根 4片、口蘑 5颗、蒜末\n淡奶油 120ml（或纯牛奶+芝士片）、黑胡椒、帕玛森芝士',
+          steps: '1. 沸水加盐煮意面 9 分钟，留半碗煮面水备用。\n2. 平底锅小火把培根煸香，下口蘑片和蒜末炒软。\n3. 倒入淡奶油和少许煮面水煮微浓，放入意面翻拌挂汁，磨足量黑胡椒。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_ritual', 'tag_quick'],
+          weatherTags: ['cold', 'rainy', 'mild']
+        },
+        {
+          id: 'dish_new_4',
+          type: 'home',
+          name: '韩式肥牛拌饭',
+          imageUrl: 'https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍚',
+          ingredients: '热米饭 2碗、肥牛卷 200g\n胡萝卜丝、菠菜、豆芽、太阳蛋 2个\n韩式辣酱 2勺、雪碧 2勺、香油 1勺、白芝麻',
+          steps: '1. 肥牛加少许生抽洋葱炒熟，蔬菜分别焯水或快炒断生。\n2. 碗中盛热米饭，把菜和肥牛整齐码一圈，中间放半熟太阳蛋。\n3. 韩式辣酱加雪碧和香油调匀淋上去，趁热戳破蛋黄拌开。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_ritual'],
+          weatherTags: ['hot', 'mild']
+        },
+        {
+          id: 'dish_new_5',
+          type: 'home',
+          name: '空气炸锅焦糖烤红薯',
+          imageUrl: '',
+          emoji: '🍠',
+          ingredients: '烟薯 25 号 3~4 个（选细长均匀的）',
+          steps: '1. 红薯洗净擦干表皮，不用包锡纸直接放入空气炸锅。\n2. 200°C 烤 25 分钟，翻面后再烤 15~20 分钟。\n3. 筷子能轻松扎透、表皮渗出蜜汁即可，降温天当零食绝配。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_light'],
+          weatherTags: ['cold', 'rainy']
+        },
+        {
+          id: 'dish_new_6',
+          type: 'home',
+          name: '照烧鸡腿盖饭',
+          imageUrl: '',
+          emoji: '🍛',
+          ingredients: '去骨鸡琵琶腿 2只\n西兰花 1小朵、胡萝卜片\n照烧汁（生抽 2勺、料酒 2勺、蜂蜜 1.5勺、老抽半勺、清水 3勺）',
+          steps: '1. 鸡腿肉厚处划两刀，鸡皮朝下不放油中火煎出鸡油至金黄脆皮。\n2. 翻面煎 3 分钟，倒入调好的照烧汁盖盖中小火焖 5 分钟。\n3. 大火收浓酱汁，鸡腿切条码在米饭上配焯水西兰花，淋满酱汁。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_ritual'],
+          weatherTags: ['mild', 'cold', 'rainy']
+        },
+        {
+          id: 'dish_new_7',
+          type: 'home',
+          name: '空气炸锅蒜香黄油口蘑',
+          imageUrl: '',
+          emoji: '🍄',
+          ingredients: '新鲜白口蘑 12颗\n黄油 15g、蒜末、黑胡椒海盐、欧芹碎',
+          steps: '1. 口蘑洗净掰掉蘑菇蒂，伞面朝下排入空气炸锅锡纸盘。\n2. 每个口蘑碗里放一小块黄油、少许蒜末和黑胡椒海盐。\n3. 180°C 烤 12 分钟，蘑菇碗里蓄满鲜美汁水，一口一个超爆汁。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick', 'tag_light'],
+          weatherTags: ['mild', 'cold', 'hot']
+        },
+        {
+          id: 'dish_new_8',
+          type: 'home',
+          name: '日式肥牛滑蛋盖饭',
+          imageUrl: '',
+          emoji: '🍳',
+          ingredients: '肥牛卷 200g、洋葱半个、可生食鸡蛋 2个\n日式寿喜烧汁或生抽 2勺+味淋 2勺+清水 4勺',
+          steps: '1. 锅中倒调味汁和洋葱丝煮软，放入肥牛卷滑散煮熟。\n2. 鸡蛋轻轻打散（留点蛋白纹理），分两次画圈淋入锅中。\n3. 盖盖小火焖 30 秒至半凝固滑嫩状态，整锅滑到热米饭上。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_quick'],
+          weatherTags: ['rainy', 'cold', 'mild']
+        },
+
+        // --- 宝宝辅食（6 道，按月龄标注） ---
+        {
+          id: 'dish_baby_1',
+          type: 'home',
+          name: '贝贝南瓜泥（6月龄+）',
+          imageUrl: '',
+          emoji: '🎃',
+          ingredients: '贝贝南瓜 100g\n温开水或配方奶少量',
+          steps: '1. 贝贝南瓜去皮去籽切小块，冷水上锅大火蒸 15 分钟至筷子轻松碾碎。\n2. 趁热用辅食机打成顺滑细腻的泥，或用研磨碗过筛。\n3. 加少量温水或母乳/配方奶调至酸奶状稠度即可。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_light'],
+          weatherTags: ['mild', 'cold', 'hot', 'rainy']
+        },
+        {
+          id: 'dish_baby_2',
+          type: 'home',
+          name: '西兰花高铁米糊（6月龄+）',
+          imageUrl: '',
+          emoji: '🥣',
+          ingredients: '高铁原味米粉 2勺\n西兰花嫩花蕾 3朵\n核桃油 2滴',
+          steps: '1. 西兰花只取顶部嫩花蕾，焯水煮软后切碎或打成细腻菜泥。\n2. 约 50~60°C 温水按比例冲调米粉，顺时针搅拌至无颗粒。\n3. 拌入西兰花泥并滴入 2 滴核桃油即可喂食。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_light'],
+          weatherTags: ['mild', 'cold', 'hot', 'rainy']
+        },
+        {
+          id: 'dish_baby_3',
+          type: 'home',
+          name: '自制原味鸡肉松（8月龄+）',
+          imageUrl: '',
+          emoji: '🍗',
+          ingredients: '鸡胸肉 200g\n生姜 2片（去腥用）',
+          steps: '1. 鸡胸肉切块冷水下锅加姜片煮 15 分钟熟透，捞出挑去姜片。\n2. 鸡肉装保鲜袋用擀面杖敲松压散，再手撕成细丝。\n3. 不粘锅极小火翻炒至微干，用辅食机打绒，再回锅小火烘 3 分钟冷却密封，配米糊面条超方便。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_quick'],
+          weatherTags: ['mild', 'cold', 'hot', 'rainy']
+        },
+        {
+          id: 'dish_baby_4',
+          type: 'home',
+          name: '香蕉燕麦软饼（9月龄+）',
+          imageUrl: '',
+          emoji: '🍌',
+          ingredients: '熟透香蕉 1根\n即食燕麦片 3勺、鸡蛋黄 1个（或全蛋）\n低筋面粉 1勺',
+          steps: '1. 香蕉压成泥，加入蛋黄、燕麦片和面粉搅拌成略稠的糊状。\n2. 不粘锅刷极薄一层核桃油，开最小火舀入小勺面糊。\n3. 表面冒小泡后翻面煎 1~2 分钟至两面熟透，适合宝宝自己抓着吃（手指食物）。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_quick'],
+          weatherTags: ['mild', 'cold', 'hot', 'rainy']
+        },
+        {
+          id: 'dish_baby_5',
+          type: 'home',
+          name: '番茄牛肉粒碎碎面（10月龄+）',
+          imageUrl: '',
+          emoji: '🍜',
+          ingredients: '宝宝细碎面 1小把\n去皮番茄半个、嫩牛肉末 30g、青菜碎少许',
+          steps: '1. 牛肉末提前加少量淀粉和水抓匀嫩化，番茄去皮切极细丁。\n2. 热锅滴几滴辅食油把番茄炒出浓汁，加清水煮开。\n3. 下宝宝面煮 4 分钟，滑入牛肉末和青菜碎煮熟透即可，酸甜开胃不用加盐。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_light'],
+          weatherTags: ['mild', 'cold', 'rainy']
+        },
+        {
+          id: 'dish_baby_6',
+          type: 'home',
+          name: '虾仁豆腐蒸蛋羹（10月龄+）',
+          imageUrl: '',
+          emoji: '🍮',
+          ingredients: '鲜虾 2只、嫩豆腐 30g\n鸡蛋 1个、温水（蛋液 1.5 倍）',
+          steps: '1. 鲜虾去壳去虾线剁成细蓉，嫩豆腐切小丁铺在蒸碗底。\n2. 鸡蛋加 1.5 倍温水打散过筛倒入碗中，盖保鲜膜扎几个小孔。\n3. 水开中小火蒸 8 分钟，铺上虾蓉再蒸 3 分钟，滴两滴核桃油嫩滑好吞咽。',
+          videoUrl: '',
+          note: '',
+          tagIds: ['tag_baby', 'tag_light'],
+          weatherTags: ['mild', 'cold', 'hot', 'rainy']
+        },
+
+        // --- 外食 / 外卖（6 个） ---
+        {
+          id: 'dish_out_1',
+          type: 'takeout',
+          name: '麦当劳双吉套餐',
+          imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍔',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '双层吉士汉堡去酸黄瓜 + 薯条去盐现炸 + 零度可乐加冰，周末躺平标配。',
+          tagIds: ['tag_guilt', 'tag_quick'],
+          weatherTags: ['rainy', 'mild', 'hot']
+        },
+        {
+          id: 'dish_out_2',
+          type: 'takeout',
+          name: '肯德基吮指原味鸡',
+          imageUrl: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍗',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '吮指原味鸡备注要三角块 + 辣翅两对 + 葡式蛋挞两个，疯狂星期四或周末解馋。',
+          tagIds: ['tag_guilt', 'tag_quick'],
+          weatherTags: ['rainy', 'cold', 'mild']
+        },
+        {
+          id: 'dish_out_3',
+          type: 'takeout',
+          name: '霸王茶姬 / 下午茶奶茶',
+          imageUrl: 'https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=800&q=80',
+          emoji: '🧋',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '伯牙绝弦大杯少冰三分糖，或者天冷点热饮去冰标准糖，下午看电影配一杯。',
+          tagIds: ['tag_guilt', 'tag_ritual'],
+          weatherTags: ['hot', 'mild', 'rainy']
+        },
+        {
+          id: 'dish_out_4',
+          type: 'takeout',
+          name: '外食火锅（潮汕牛肉 / 川味）',
+          imageUrl: '',
+          emoji: '🍲',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '降温或下雨天首选！吊龙、匙柄、手打牛肉丸，或者鸳鸯锅毛肚鸭肠，热热闹闹吃一顿。',
+          tagIds: ['tag_ritual'],
+          weatherTags: ['cold', 'rainy']
+        },
+        {
+          id: 'dish_out_5',
+          type: 'takeout',
+          name: '炭火烧烤夜宵',
+          imageUrl: '',
+          emoji: '🍢',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '羊肉串、烤五花、烤茄子、烤鸡脆骨加一份烤馒头片，周末晚上彻底放纵一次。',
+          tagIds: ['tag_guilt', 'tag_ritual'],
+          weatherTags: ['hot', 'mild', 'cold']
+        },
+        {
+          id: 'dish_out_6',
+          type: 'takeout',
+          name: '意式窑炉披萨 / 简餐',
+          imageUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80',
+          emoji: '🍕',
+          ingredients: '',
+          steps: '',
+          videoUrl: '',
+          note: '玛格丽特或烤肉披萨 + 凯撒沙拉 + 烤鸡翅，懒得做饭又想吃点不一样的。',
+          tagIds: ['tag_ritual', 'tag_quick'],
+          weatherTags: ['mild', 'rainy', 'hot']
+        }
+      ];
+    }
+
+    function getDefaultRoomData() {
+      const tags = [
+        { id: 'tag_guilt', name: '罪恶感', color: 'terracotta' },
+        { id: 'tag_ritual', name: '仪式感', color: 'sand' },
+        { id: 'tag_quick', name: '快手省事', color: 'sage' },
+        { id: 'tag_light', name: '清淡解腻', color: 'oat' },
+        { id: 'tag_baby', name: '宝宝辅食', color: 'slate' },
+      ];
+
+      const dishes = getDefaultDishes();
+
+      const weekendItems = [
+        { id: 'wk_1', dishId: 'dish_yue_2', wantCount: 3, expectation: 4, completed: false },
+        { id: 'wk_2', dishId: 'dish_xiang_3', wantCount: 2, expectation: 4, completed: false },
+        { id: 'wk_3', dishId: 'dish_out_1', wantCount: 2, expectation: 3, completed: false },
+      ];
+
+      return {
+        catalogVersion: CATALOG_VERSION,
+        autoHeat: true,
+        customDimension: {
+          name: '氛围 / 感受',
+          tags
+        },
+        dishes,
+        weekendItems,
+        updatedAt: Date.now()
+      };
+    }
+
+    function upgradeRoomCatalogIfNeeded(data) {
+      if (!data) return false;
+      if ((data.catalogVersion || 0) >= CATALOG_VERSION) return false;
+      const existingNames = new Set((data.dishes || []).map(d => d.name));
+      const existingIds = new Set((data.dishes || []).map(d => d.id));
+      const defaults = getDefaultDishes();
+      const toAdd = defaults.filter(d => !existingIds.has(d.id) && !existingNames.has(d.name));
+      data.dishes = [...(data.dishes || []), ...toAdd];
+      data.catalogVersion = CATALOG_VERSION;
+      return true;
+    }
+
+    // ==========================================
+    // 5. 数据同步（按需加载云端 + LocalStorage 本地秒开兜底）
+    // ==========================================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (config && config.apiKey) {
+            const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+              import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+              import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+              import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+            ]);
+            const app = initializeApp(config);
+            auth = authMod.getAuth(app);
+            db = fsMod.getFirestore(app);
+            fsApi = fsMod;
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await authMod.signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await authMod.signInAnonymously(auth);
+            }
+            isCloudMode = true;
+          }
+        }
+      } catch (err) {
+        console.warn('云端同步初始化失败，自动切换为本地模式:', err);
+        isCloudMode = false;
+      }
+    }
+
+    function loadLocalRoom(code) {
+      try {
+        const raw = localStorage.getItem(LOCAL_DATA_PREFIX + code);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveLocalRoom(code, data) {
+      try {
+        localStorage.setItem(LOCAL_DATA_PREFIX + code, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    async function saveRoomData() {
+      if (!currentRoomCode || !roomData) return;
+      roomData.updatedAt = Date.now();
+      saveLocalRoom(currentRoomCode, roomData);
+      renderCurrentView();
+
+      if (isCloudMode && db && fsApi) {
+        try {
+          const ref = fsApi.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
+          await fsApi.setDoc(ref, roomData);
+        } catch (err) {
+          console.warn('云端保存失败，已保存在本地:', err);
+        }
+      }
+    }
+
+    async function joinRoom(rawCode, isNew = false) {
+      const code = normalizeRoomCode(rawCode);
+      if (!code || code.length < 3) {
+        showToast('请输入有效的房间码');
+        return;
+      }
+
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      currentRoomCode = code;
+      try {
+        localStorage.setItem(LOCAL_ROOM_KEY, code);
+      } catch (e) {}
+      window.location.hash = `room=${code}`;
+
+      document.getElementById('entry-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('header-room-code').textContent = code;
+      document.getElementById('sync-dot').className = `w-1.5 h-1.5 rounded-full ${isCloudMode ? 'bg-[#6E8B74]' : 'bg-[#C49A6C]'}`;
+
+      if (isCloudMode && db && fsApi) {
+        try {
+          const ref = fsApi.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+          const snap = await fsApi.getDoc(ref);
+          if (snap.exists()) {
+            roomData = snap.data();
+            if (upgradeRoomCatalogIfNeeded(roomData)) {
+              await fsApi.setDoc(ref, roomData);
+            }
+          } else {
+            roomData = loadLocalRoom(code) || getDefaultRoomData();
+            upgradeRoomCatalogIfNeeded(roomData);
+            await fsApi.setDoc(ref, roomData);
+          }
+          unsubscribeRoom = fsApi.onSnapshot(ref, (docSnap) => {
+            if (docSnap.exists()) {
+              roomData = docSnap.data();
+              saveLocalRoom(code, roomData);
+              renderCurrentView();
+            }
+          });
+        } catch (err) {
+          console.warn('读取云端房间失败，使用本地数据:', err);
+          roomData = loadLocalRoom(code) || getDefaultRoomData();
+          upgradeRoomCatalogIfNeeded(roomData);
+          saveLocalRoom(code, roomData);
+        }
+      } else {
+        roomData = loadLocalRoom(code) || getDefaultRoomData();
+        upgradeRoomCatalogIfNeeded(roomData);
+        saveLocalRoom(code, roomData);
+      }
+
+      renderCurrentView();
+      if (isNew) {
+        showToast(`已创建房间 ${code}`);
+      }
+    }
+
+    function leaveRoom() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      currentRoomCode = '';
+      roomData = null;
+      shakeResultDish = null;
+      try {
+        localStorage.removeItem(LOCAL_ROOM_KEY);
+      } catch (e) {}
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      closeModal();
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('entry-view').classList.remove('hidden');
+      document.getElementById('input-join-code').value = '';
+    }
+
+    // ==========================================
+    // 6. 页面渲染逻辑
+    // ==========================================
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-terra', isActive);
+        btn.classList.toggle('text-muted', !isActive);
+      });
+    }
+
+    function renderCurrentView() {
+      if (!roomData) return;
+      updateNavStyles();
+      const main = document.getElementById('main-content');
+      if (!main) return;
+
+      if (activeTab === 'weekend') {
+        main.innerHTML = renderWeekendTab();
+      } else if (activeTab === 'shake') {
+        main.innerHTML = renderShakeTab();
+      } else {
+        main.innerHTML = renderAllDishesTab();
+      }
+    }
+
+    // --- Tab 1: 周末清单 ---
+    function renderWeekendTab() {
+      const countdown = getWeekendCountdown();
+      const items = roomData.weekendItems || [];
+      const dishes = roomData.dishes || [];
+      const autoHeat = !!roomData.autoHeat;
+      const weekendDishIds = new Set(items.map(w => w.dishId));
+
+      const wCond = WEATHER_CONDITIONS[weatherState.condition] || WEATHER_CONDITIONS.cloudy;
+      const wCtx = getWeatherRecommendationContext();
+      const wRecs = getWeatherRecommendedDishes(3);
+
+      const resolved = items
+        .map(item => ({ item, dish: dishes.find(d => d.id === item.dishId) }))
+        .filter(pair => !!pair.dish);
+
+      const activePairs = resolved.filter(p => !p.item.completed);
+      const donePairs = resolved.filter(p => p.item.completed);
+
+      const renderCard = ({ item, dish }) => {
+        const effectiveExp = autoHeat ? Math.max(item.expectation || 1, countdown.autoHeatBase) : (item.expectation || 1);
+        const isHighHeat = !item.completed && effectiveExp >= 4;
+        const typeLabel = dish.type === 'takeout' ? '外食' : '在家做';
+        const dotsHtml = [1, 2, 3, 4, 5].map(level => {
+          const lit = level <= effectiveExp;
+          return `
+            <button
+              data-action="set-expectation"
+              data-id="${item.id}"
+              data-level="${level}"
+              class="p-1 transition-transform active:scale-125"
+              title="期待值 ${level}"
+            >
+              <span class="block w-2.5 h-2.5 rounded-full transition-colors ${lit ? 'bg-terra' : 'bg-roast/15'}"></span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="${isHighHeat ? 'editorial-card-warm' : 'editorial-card'} p-4 transition-opacity ${item.completed ? 'opacity-60' : ''}">
+            <div class="flex items-start gap-3.5">
+              <button data-action="open-detail" data-id="${dish.id}" class="shrink-0 text-left">
+                ${renderDishMedia(dish, 'w-[72px] h-[72px] rounded-[16px]', 'text-[30px]')}
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <button data-action="open-detail" data-id="${dish.id}" class="text-left min-w-0">
+                    <h3 class="text-[16px] font-semibold text-roast leading-snug truncate ${item.completed ? 'line-through text-taupe' : ''}">${escapeHtml(dish.name)}</h3>
+                  </button>
+                  <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full bg-oat text-taupe">${typeLabel}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  ${renderTagPills(dish.tagIds, 3)}
+                </div>
+
+                <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-roast/[0.06]">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[11px] text-muted mr-0.5">期待</span>
+                    <div class="flex items-center">${dotsHtml}</div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      data-action="inc-want"
+                      data-id="${item.id}"
+                      class="pill-btn inline-flex items-center gap-1.5 px-3 py-1 bg-terra-soft text-terra text-[13px] font-semibold"
+                    >
+                      <span>想吃</span>
+                      <span id="want-num-${item.id}" class="tabular-nums">+${item.wantCount || 1}</span>
+                    </button>
+
+                    <button
+                      data-action="toggle-complete"
+                      data-id="${item.id}"
+                      class="w-7 h-7 rounded-full flex items-center justify-center border transition ${item.completed ? 'bg-[#ECF1EC] border-[#4B6350]/25 text-[#4B6350]' : 'border-roast/15 text-muted hover:text-roast'}"
+                      title="${item.completed ? '取消已完成' : '标记已吃'}"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                      </svg>
+                    </button>
+
+                    <button
+                      data-action="remove-weekend"
+                      data-id="${item.id}"
+                      class="w-7 h-7 rounded-full flex items-center justify-center text-muted hover:text-terra transition"
+                      title="移出清单"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <section class="space-y-4">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terra-soft text-terra text-[12px] font-medium mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-terra"></span>
+                ${escapeHtml(countdown.label)}
+              </span>
+              <h1 class="text-[26px] font-bold text-roast tracking-[-0.02em] leading-tight">周末清单</h1>
+            </div>
+            ${resolved.length > 0 ? `
+              <button data-action="clear-weekend" class="pill-btn px-3.5 py-1.5 bg-oat text-taupe hover:text-roast text-[12px] font-medium">
+                开启新一周
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 自动升温开关卡片 -->
+          <div class="editorial-card px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[14px] font-medium text-roast">随周末临近自动升温</div>
+              <div class="text-[12px] text-muted">越接近周六，清单里的期待值会自动提高</div>
+            </div>
+            <button
+              data-action="toggle-auto-heat"
+              class="relative w-11 h-6 rounded-full transition-colors shrink-0 ${autoHeat ? 'bg-terra' : 'bg-roast/15'}"
+              aria-label="随周末临近自动升温"
+            >
+              <span class="block w-5 h-5 rounded-full bg-paper shadow-sm transform transition-transform ${autoHeat ? 'translate-x-[22px]' : 'translate-x-[2px]'}"></span>
+            </button>
+          </div>
+
+          <!-- 今日天气温度 & 智能推荐菜卡片 -->
+          <div class="editorial-card p-4 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-[14px] bg-oat flex items-center justify-center text-2xl shrink-0 select-none">
+                  ${wCond.emoji}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[18px] font-bold text-roast tabular-nums leading-none">${weatherState.temp}°C</span>
+                    <span class="text-[13px] font-medium text-taupe">${wCond.label}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-terra-soft text-terra font-medium">${wCtx.badge}</span>
+                  </div>
+                  <p class="text-[12px] text-muted mt-1 leading-snug">${escapeHtml(wCtx.reason)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  data-action="locate-weather"
+                  ${weatherState.isLocating ? 'disabled' : ''}
+                  class="pill-btn px-2.5 py-1 bg-oat text-taupe hover:text-roast text-[11px] font-medium disabled:opacity-50"
+                >
+                  ${weatherState.isLocating ? '定位中...' : '定位'}
+                </button>
+                <button
+                  data-action="open-weather-modal"
+                  class="pill-btn px-2.5 py-1 bg-oat text-taupe hover:text-roast text-[11px] font-medium"
+                >
+                  调节
+                </button>
+              </div>
+            </div>
+
+            ${wRecs.length > 0 ? `
+              <div class="pt-3 border-t border-roast/[0.06] space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[12px] font-medium text-taupe">根据当前温度为你推荐</span>
+                  <button data-action="refresh-weather-recs" class="text-[12px] font-medium text-terra hover:text-terra-dark">换一批</button>
+                </div>
+                <div class="space-y-2">
+                  ${wRecs.map(d => {
+                    const added = weekendDishIds.has(d.id);
+                    return `
+                      <div class="flex items-center gap-3 p-2 rounded-[14px] bg-oat/45">
+                        <button data-action="open-detail" data-id="${d.id}" class="shrink-0">
+                          ${renderDishMedia(d, 'w-11 h-11 rounded-[10px]', 'text-xl')}
+                        </button>
+                        <button data-action="open-detail" data-id="${d.id}" class="flex-1 min-w-0 text-left">
+                          <div class="text-[14px] font-semibold text-roast truncate">${escapeHtml(d.name)}</div>
+                          <div class="text-[11px] text-muted truncate">${d.type === 'takeout' ? '外食 / 外卖' : '在家做'}</div>
+                        </button>
+                        <button
+                          data-action="add-to-weekend"
+                          data-id="${d.id}"
+                          class="pill-btn shrink-0 px-3 py-1 text-[12px] font-medium ${added ? 'bg-[#ECF1EC] text-[#4B6350]' : 'bg-paper border border-roast/10 text-terra'}"
+                        >
+                          ${added ? '已在清单' : '+ 清单'}
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          ${resolved.length === 0 ? `
+            <div class="editorial-card p-10 text-center space-y-3">
+              <div class="w-14 h-14 mx-auto rounded-full bg-oat flex items-center justify-center text-2xl">🍽️</div>
+              <h3 class="text-[16px] font-semibold text-roast">本周末菜单还是空的</h3>
+              <p class="text-[14px] text-taupe">去「全部菜品」挑几道想吃的，或者直接「摇一摇」找点灵感吧。</p>
+              <div class="pt-2 flex items-center justify-center gap-2.5">
+                <button data-action="goto-tab" data-tab="all" class="pill-btn px-5 py-2.5 bg-terra text-paper text-[14px] font-medium">去挑菜</button>
+                <button data-action="goto-tab" data-tab="shake" class="pill-btn px-5 py-2.5 bg-oat text-roast text-[14px] font-medium">摇一摇</button>
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3.5">
+              ${activePairs.map(renderCard).join('')}
+            </div>
+
+            ${donePairs.length > 0 ? `
+              <div class="pt-3 space-y-3">
+                <div class="text-[12px] font-medium text-muted px-1">已吃过 (${donePairs.length})</div>
+                ${donePairs.map(renderCard).join('')}
+              </div>
+            ` : ''}
+          `}
+        </section>
+      `;
+    }
+
+    // --- Tab 2: 摇一摇灵感菜 ---
+    function renderShakeTab() {
+      const tags = roomData.customDimension?.tags || [];
+      const dishes = roomData.dishes || [];
+      const pool = shakeTagFilter === '全部'
+        ? dishes
+        : dishes.filter(d => (d.tagIds || []).includes(shakeTagFilter));
+
+      const isAlreadyAdded = shakeResultDish
+        ? (roomData.weekendItems || []).some(w => w.dishId === shakeResultDish.id)
+        : false;
+
+      return `
+        <section class="space-y-5">
+          <div>
+            <h1 class="text-[26px] font-bold text-roast tracking-[-0.02em] leading-tight">摇一摇灵感</h1>
+            <p class="text-[14px] text-taupe mt-1">不知道吃什么的时候，晃动手机或轻点下方按钮。</p>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button
+              data-action="set-shake-filter"
+              data-tag="全部"
+              class="pill-btn shrink-0 px-3.5 py-1.5 text-[13px] font-medium ${shakeTagFilter === '全部' ? 'bg-roast text-paper' : 'bg-paper border border-roast/10 text-taupe'}"
+            >全部 (${dishes.length})</button>
+            ${tags.map(t => `
+              <button
+                data-action="set-shake-filter"
+                data-tag="${t.id}"
+                class="pill-btn shrink-0 px-3.5 py-1.5 text-[13px] font-medium ${shakeTagFilter === t.id ? 'bg-roast text-paper' : 'bg-paper border border-roast/10 text-taupe'}"
+              >${escapeHtml(t.name)}</button>
+            `).join('')}
+          </div>
+
+          <div class="editorial-card p-6 text-center">
+            ${isShaking ? `
+              <div class="py-10 space-y-4">
+                <div class="w-20 h-20 mx-auto rounded-full bg-terra-soft text-terra flex items-center justify-center text-3xl animate-shake">🎲</div>
+                <div class="text-[16px] font-semibold text-roast">正在挑选今日灵感...</div>
+                <div class="text-[13px] text-muted">从 ${pool.length} 道备选菜品中随机抽取</div>
+              </div>
+            ` : shakeResultDish ? `
+              <div class="animate-card-in space-y-4 text-left">
+                <button data-action="open-detail" data-id="${shakeResultDish.id}" class="block w-full">
+                  ${renderDishMedia(shakeResultDish, 'w-full h-52 rounded-[16px]', 'text-[64px]')}
+                </button>
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <button data-action="open-detail" data-id="${shakeResultDish.id}" class="text-left">
+                      <h2 class="text-[22px] font-bold text-roast leading-snug">${escapeHtml(shakeResultDish.name)}</h2>
+                    </button>
+                    <span class="shrink-0 text-[12px] px-2.5 py-0.5 rounded-full bg-oat text-taupe font-medium">
+                      ${shakeResultDish.type === 'takeout' ? '外食 / 外卖' : '在家做'}
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    ${renderTagPills(shakeResultDish.tagIds, 4)}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button data-action="trigger-shake" class="pill-btn py-3 bg-oat text-roast text-[14px] font-medium">
+                    再摇一次
+                  </button>
+                  <button data-action="add-to-weekend" data-id="${shakeResultDish.id}" class="pill-btn py-3 text-[14px] font-medium ${isAlreadyAdded ? 'bg-[#ECF1EC] text-[#4B6350]' : 'bg-terra text-paper'}">
+                    ${isAlreadyAdded ? '已在周末清单' : '加入周末清单'}
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="py-8 space-y-4">
+                <div class="w-20 h-20 mx-auto rounded-full bg-oat flex items-center justify-center text-3xl">✨</div>
+                <div>
+                  <h3 class="text-[18px] font-semibold text-roast">交给运气决定吧</h3>
+                  <p class="text-[13px] text-taupe mt-1">当前筛选下共有 ${pool.length} 道菜品参与抽选</p>
+                </div>
+                <div class="pt-2">
+                  <button
+                    data-action="trigger-shake"
+                    ${pool.length === 0 ? 'disabled' : ''}
+                    class="pill-btn px-8 py-3.5 bg-terra hover:bg-terra-dark disabled:opacity-40 text-paper text-[15px] font-medium"
+                  >
+                    摇一道灵感菜
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <div class="editorial-card px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[14px] font-medium text-roast">手机晃动感应</div>
+              <div class="text-[12px] text-muted">${motionEnabled ? '已开启，晃动手机即可触发抽菜' : '开启后晃动手机即可自动摇出灵感菜'}</div>
+            </div>
+            <button
+              data-action="enable-motion"
+              class="pill-btn shrink-0 px-3.5 py-1.5 text-[12px] font-medium ${motionEnabled ? 'bg-[#ECF1EC] text-[#4B6350]' : 'bg-oat text-roast'}"
+            >
+              ${motionEnabled ? '已开启' : '开启晃动'}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- Tab 3: 全部菜品 ---
+    function renderAllDishesTab() {
+      const tags = roomData.customDimension?.tags || [];
+      const dishes = roomData.dishes || [];
+      const weekendDishIds = new Set((roomData.weekendItems || []).map(w => w.dishId));
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = dishes.filter(d => {
+        const matchSearch = !q
+          || (d.name || '').toLowerCase().includes(q)
+          || (d.ingredients || '').toLowerCase().includes(q)
+          || (d.note || '').toLowerCase().includes(q);
+        const matchTag = allTagFilter === '全部' || (d.tagIds || []).includes(allTagFilter);
+        return matchSearch && matchTag;
+      });
+
+      return `
+        <section class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 class="text-[26px] font-bold text-roast tracking-[-0.02em] leading-tight">全部菜品</h1>
+              <p class="text-[13px] text-taupe mt-0.5">自家菜谱与外食外卖共 ${dishes.length} 道</p>
+            </div>
+            <button data-action="open-dish-form" class="pill-btn px-4 py-2.5 bg-terra hover:bg-terra-dark text-paper text-[13px] font-medium inline-flex items-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+              <span>添加菜品</span>
+            </button>
+          </div>
+
+          <div class="relative">
+            <svg class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+            </svg>
+            <input
+              id="input-search-dish"
+              type="text"
+              value="${escapeHtml(searchQuery)}"
+              placeholder="搜索菜名、食材或外卖备注..."
+              class="w-full pl-10 pr-4 py-3 rounded-full bg-paper border border-roast/10 text-[14px] text-roast placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-terra/25"
+            />
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button
+              data-action="set-all-filter"
+              data-tag="全部"
+              class="pill-btn shrink-0 px-3.5 py-1.5 text-[13px] font-medium ${allTagFilter === '全部' ? 'bg-roast text-paper' : 'bg-paper border border-roast/10 text-taupe'}"
+            >全部</button>
+            ${tags.map(t => `
+              <button
+                data-action="set-all-filter"
+                data-tag="${t.id}"
+                class="pill-btn shrink-0 px-3.5 py-1.5 text-[13px] font-medium ${allTagFilter === t.id ? 'bg-roast text-paper' : 'bg-paper border border-roast/10 text-taupe'}"
+              >${escapeHtml(t.name)}</button>
+            `).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="editorial-card p-10 text-center space-y-2">
+              <div class="text-2xl">🔍</div>
+              <div class="text-[15px] font-medium text-roast">没有找到符合条件的菜品</div>
+              <div class="text-[13px] text-muted">换个关键词，或者点右上角添加一道新菜吧。</div>
+            </div>
+          ` : `
+            <div class="space-y-3.5">
+              ${filtered.map(d => {
+                const added = weekendDishIds.has(d.id);
+                const subText = d.type === 'takeout'
+                  ? (d.note || '外食 / 外卖选择')
+                  : (d.ingredients ? d.ingredients.replace(/\n/g, ' · ') : '自家菜谱');
+                return `
+                  <div class="editorial-card p-3.5 flex items-center gap-3.5">
+                    <button data-action="open-detail" data-id="${d.id}" class="shrink-0">
+                      ${renderDishMedia(d, 'w-16 h-16 rounded-[14px]', 'text-[28px]')}
+                    </button>
+
+                    <button data-action="open-detail" data-id="${d.id}" class="flex-1 min-w-0 text-left">
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-[15px] font-semibold text-roast truncate">${escapeHtml(d.name)}</h3>
+                        <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-oat text-taupe font-medium">${d.type === 'takeout' ? '外食' : '在家做'}</span>
+                      </div>
+                      <p class="text-[12px] text-muted truncate mt-0.5">${escapeHtml(subText)}</p>
+                      <div class="flex flex-wrap gap-1 mt-1.5">
+                        ${renderTagPills(d.tagIds, 3)}
+                      </div>
+                    </button>
+
+                    <button
+                      data-action="add-to-weekend"
+                      data-id="${d.id}"
+                      class="pill-btn shrink-0 px-3 py-1.5 text-[12px] font-medium ${added ? 'bg-[#ECF1EC] text-[#4B6350]' : 'bg-terra-soft text-terra'}"
+                    >
+                      ${added ? '已在清单' : '+ 清单'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // ==========================================
+    // 7. 底部抽屉弹窗
+    // ==========================================
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const panel = document.getElementById('modal-panel');
+      panel.innerHTML = html;
+      root.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      document.body.style.overflow = '';
+      pendingConfirmCallback = null;
+    }
+
+    function openConfirmModal(title, description, confirmLabel, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      openModal(`
+        <div class="p-6 pb-safe space-y-4">
+          <div class="w-10 h-1 bg-roast/15 rounded-full mx-auto mb-1"></div>
+          <h3 class="text-[18px] font-bold text-roast">${escapeHtml(title)}</h3>
+          <p class="text-[14px] text-taupe leading-relaxed">${escapeHtml(description)}</p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button data-action="close-modal" class="pill-btn py-3 bg-oat text-roast text-[14px] font-medium">取消</button>
+            <button data-action="confirm-yes" class="pill-btn py-3 bg-terra text-paper text-[14px] font-medium">${escapeHtml(confirmLabel)}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openDishDetailModal(dishId) {
+      const d = (roomData.dishes || []).find(item => item.id === dishId);
+      if (!d) return;
+      const isHome = d.type !== 'takeout';
+      const added = (roomData.weekendItems || []).some(w => w.dishId === d.id);
+
+      openModal(`
+        <div class="overflow-y-auto no-scrollbar pb-safe">
+          <div class="sticky top-0 z-10 bg-paper/90 backdrop-blur-md px-5 py-3.5 border-b border-roast/[0.06] flex items-center justify-between">
+            <span class="text-[13px] font-medium text-taupe">${isHome ? '自家菜谱' : '外食 / 外卖'}</span>
+            <button data-action="close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-5 space-y-5">
+            ${renderDishMedia(d, 'w-full h-56 rounded-[18px]', 'text-[68px]')}
+
+            <div>
+              <h2 class="text-[22px] font-bold text-roast leading-snug">${escapeHtml(d.name)}</h2>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                ${renderTagPills(d.tagIds, 6)}
+              </div>
+            </div>
+
+            ${d.videoUrl ? `
+              <a href="${escapeHtml(d.videoUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 py-3.5 rounded-[16px] bg-terra-soft text-terra transition active:scale-[0.98]">
+                <div class="min-w-0 pr-3">
+                  <div class="text-[13px] font-semibold">查看视频教程</div>
+                  <div class="text-[12px] text-terra/80 truncate mt-0.5">${escapeHtml(d.videoUrl)}</div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                </svg>
+              </a>
+            ` : ''}
+
+            ${isHome ? `
+              ${d.ingredients ? `
+                <div>
+                  <h4 class="text-[13px] font-semibold text-taupe mb-2">食材清单</h4>
+                  <div class="p-4 rounded-[16px] bg-oat/60 text-[14px] text-roast whitespace-pre-line leading-[1.8]">${escapeHtml(d.ingredients)}</div>
+                </div>
+              ` : ''}
+              ${d.steps ? `
+                <div>
+                  <h4 class="text-[13px] font-semibold text-taupe mb-2">制作步骤</h4>
+                  <div class="p-4 rounded-[16px] bg-oat/60 text-[14px] text-roast whitespace-pre-line leading-[1.8]">${escapeHtml(d.steps)}</div>
+                </div>
+              ` : ''}
+            ` : `
+              ${d.note ? `
+                <div>
+                  <h4 class="text-[13px] font-semibold text-taupe mb-2">常点备注</h4>
+                  <div class="p-4 rounded-[16px] bg-oat/60 text-[14px] text-roast whitespace-pre-line leading-[1.8]">${escapeHtml(d.note)}</div>
+                </div>
+              ` : ''}
+            `}
+
+            <div class="pt-2 space-y-2.5">
+              <button data-action="add-to-weekend" data-id="${d.id}" class="pill-btn w-full py-3.5 text-[15px] font-medium ${added ? 'bg-[#ECF1EC] text-[#4B6350]' : 'bg-terra hover:bg-terra-dark text-paper'}">
+                ${added ? '已在周末清单中' : '加入周末清单'}
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button data-action="open-dish-form" data-id="${d.id}" class="pill-btn py-2.5 bg-oat text-roast text-[14px] font-medium">
+                  编辑菜品
+                </button>
+                <button data-action="delete-dish" data-id="${d.id}" class="pill-btn py-2.5 bg-oat text-taupe hover:text-terra text-[14px] font-medium">
+                  删除菜品
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function updateFormMediaPreview() {
+      const box = document.getElementById('form-media-preview');
+      if (!box) return;
+      box.innerHTML = renderDishMedia(
+        { name: '预览', imageUrl: currentFormImageUrl, emoji: currentFormEmoji, type: 'home' },
+        'w-full h-36 rounded-[16px]',
+        'text-[48px]'
+      );
+    }
+
+    function openDishFormModal(editId = '') {
+      const editing = editId ? (roomData.dishes || []).find(d => d.id === editId) : null;
+      const type = editing?.type || 'home';
+      currentFormImageUrl = editing?.imageUrl || '';
+      currentFormEmoji = editing?.emoji || (type === 'takeout' ? '🍔' : '🥘');
+      const tags = roomData.customDimension?.tags || [];
+      const selectedTagIds = new Set(editing?.tagIds || []);
+
+      openModal(`
+        <div class="overflow-y-auto no-scrollbar pb-safe">
+          <div class="sticky top-0 z-10 bg-paper/90 backdrop-blur-md px-5 py-3.5 border-b border-roast/[0.06] flex items-center justify-between">
+            <h3 class="text-[16px] font-bold text-roast">${editing ? '编辑菜品' : '添加新菜品'}</h3>
+            <button data-action="close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <form id="form-dish" data-edit-id="${editing ? editing.id : ''}" class="p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-oat">
+              <label class="cursor-pointer">
+                <input type="radio" name="type" value="home" ${type === 'home' ? 'checked' : ''} class="peer hidden" />
+                <span class="block text-center py-2 rounded-full text-[13px] font-medium text-taupe peer-checked:bg-paper peer-checked:text-roast peer-checked:shadow-sm transition">在家做</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="type" value="takeout" ${type === 'takeout' ? 'checked' : ''} class="peer hidden" />
+                <span class="block text-center py-2 rounded-full text-[13px] font-medium text-taupe peer-checked:bg-paper peer-checked:text-roast peer-checked:shadow-sm transition">外食 / 外卖</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-[13px] font-medium text-taupe mb-1.5">菜名 / 店名</label>
+              <input
+                name="name"
+                type="text"
+                required
+                value="${escapeHtml(editing?.name || '')}"
+                placeholder="例如：辣椒炒肉、麦当劳双吉..."
+                class="w-full px-4 py-3 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[15px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+              />
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[13px] font-medium text-taupe">菜品照片或 Emoji 占位</label>
+                <button type="button" data-action="clear-form-image" class="text-[12px] text-terra font-medium">清空图片，改用 Emoji</button>
+              </div>
+              <div id="form-media-preview"></div>
+              <input
+                id="input-form-image-url"
+                type="url"
+                value="${escapeHtml(currentFormImageUrl)}"
+                placeholder="可选：粘贴公开图片 URL（留空则显示 Emoji）"
+                class="w-full px-4 py-2.5 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[13px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+              />
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                ${FOOD_EMOJIS.map(em => `
+                  <button
+                    type="button"
+                    data-action="pick-emoji"
+                    data-emoji="${em}"
+                    class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-lg transition ${currentFormEmoji === em ? 'bg-terra-soft ring-2 ring-terra/40' : 'bg-oat'}"
+                  >${em}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="fields-home" class="space-y-4 ${type === 'takeout' ? 'hidden' : ''}">
+              <div>
+                <label class="block text-[13px] font-medium text-taupe mb-1.5">食材清单</label>
+                <textarea
+                  name="ingredients"
+                  rows="3"
+                  placeholder="每行一种食材，例如：五花肉 300g"
+                  class="w-full px-4 py-3 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[14px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+                >${escapeHtml(editing?.ingredients || '')}</textarea>
+              </div>
+              <div>
+                <label class="block text-[13px] font-medium text-taupe mb-1.5">制作步骤</label>
+                <textarea
+                  name="steps"
+                  rows="3"
+                  placeholder="简单记下关键步骤..."
+                  class="w-full px-4 py-3 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[14px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+                >${escapeHtml(editing?.steps || '')}</textarea>
+              </div>
+              <div>
+                <label class="block text-[13px] font-medium text-taupe mb-1.5">视频教程链接（支持直接粘贴抖音/小红书/B站分享文案）</label>
+                <input
+                  name="videoUrl"
+                  type="text"
+                  value="${escapeHtml(editing?.videoUrl || '')}"
+                  placeholder="粘贴链接或分享文案，自动提取网址"
+                  class="w-full px-4 py-3 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[13px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+                />
+              </div>
+            </div>
+
+            <div id="fields-takeout" class="${type === 'home' ? 'hidden' : ''}">
+              <label class="block text-[13px] font-medium text-taupe mb-1.5">常点备注</label>
+              <textarea
+                name="note"
+                rows="3"
+                placeholder="例如：少冰三分糖、去香菜、双吉去酸黄瓜..."
+                class="w-full px-4 py-3 rounded-[14px] bg-oat text-roast placeholder:text-muted text-[14px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+              >${escapeHtml(editing?.note || '')}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[13px] font-medium text-taupe mb-2">${escapeHtml(roomData.customDimension?.name || '自定义标签')}</label>
+              <div class="flex flex-wrap gap-2">
+                ${tags.map(t => `
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="tagIds" value="${t.id}" ${selectedTagIds.has(t.id) ? 'checked' : ''} class="peer hidden" />
+                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-oat text-taupe peer-checked:bg-roast peer-checked:text-paper transition">${escapeHtml(t.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="pill-btn w-full py-3.5 bg-terra hover:bg-terra-dark text-paper text-[15px] font-medium">
+                ${editing ? '保存修改' : '确认添加'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+      updateFormMediaPreview();
+    }
+
+    function openTagsManagerModal() {
+      const dim = roomData.customDimension || { name: '氛围 / 感受', tags: [] };
+      openModal(`
+        <div class="overflow-y-auto no-scrollbar pb-safe">
+          <div class="sticky top-0 z-10 bg-paper/90 backdrop-blur-md px-5 py-3.5 border-b border-roast/[0.06] flex items-center justify-between">
+            <h3 class="text-[16px] font-bold text-roast">自定义标签管理</h3>
+            <button data-action="close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <div>
+              <label class="block text-[13px] font-medium text-taupe mb-1.5">维度名称</label>
+              <div class="flex gap-2">
+                <input
+                  id="input-dimension-name"
+                  type="text"
+                  value="${escapeHtml(dim.name)}"
+                  placeholder="例如：罪恶感 / 仪式感"
+                  class="flex-1 px-4 py-2.5 rounded-full bg-oat text-roast text-[14px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+                />
+                <button data-action="save-dimension-name" class="pill-btn px-4 py-2.5 bg-roast text-paper text-[13px] font-medium shrink-0">保存</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[13px] font-medium text-taupe mb-2">已有标签</label>
+              <div class="flex flex-wrap gap-2">
+                ${(dim.tags || []).map(t => {
+                  const st = getTagStyle(t.color);
+                  return `
+                    <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full text-[13px] font-medium" style="background:${st.bg};color:${st.text};border:1px solid ${st.border};">
+                      <span>${escapeHtml(t.name)}</span>
+                      <button data-action="delete-tag" data-id="${t.id}" class="w-4 h-4 rounded-full hover:bg-black/10 flex items-center justify-center" title="删除">×</button>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <form id="form-tag" class="pt-3 border-t border-roast/[0.06] space-y-3">
+              <label class="block text-[13px] font-medium text-taupe">新增标签</label>
+              <input
+                name="name"
+                type="text"
+                required
+                placeholder="例如：微醺小酌、暖胃汤菜..."
+                class="w-full px-4 py-2.5 rounded-full bg-oat text-roast text-[14px] focus:outline-none focus:ring-2 focus:ring-terra/25"
+              />
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${EARTH_TAG_COLORS.map((c, idx) => `
+                    <label class="cursor-pointer">
+                      <input type="radio" name="color" value="${c.id}" ${idx === 0 ? 'checked' : ''} class="peer hidden" />
+                      <span class="block w-7 h-7 rounded-full border-2 border-transparent peer-checked:border-roast transition" style="background:${c.bg};box-shadow:inset 0 0 0 1px ${c.border};" title="${c.label}"></span>
+                    </label>
+                  `).join('')}
+                </div>
+                <button type="submit" class="pill-btn px-5 py-2 bg-terra text-paper text-[13px] font-medium">添加标签</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `);
+    }
+
+    function openRoomModal() {
+      openModal(`
+        <div class="p-6 pb-safe space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[18px] font-bold text-roast">当前房间</h3>
+            <button data-action="close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-[18px] bg-oat/70 text-center space-y-2">
+            <div class="text-[12px] text-taupe">把房间码发给另一半，输入即可共享同一份菜单</div>
+            <div class="font-mono text-[22px] font-bold text-roast tracking-tight">${escapeHtml(currentRoomCode)}</div>
+            <div class="inline-flex items-center gap-1.5 text-[12px] ${isCloudMode ? 'text-[#4B6350]' : 'text-[#806543]'}">
+              <span class="w-1.5 h-1.5 rounded-full ${isCloudMode ? 'bg-[#6E8B74]' : 'bg-[#C49A6C]'}"></span>
+              <span>${isCloudMode ? '云端实时同步已连接' : '当前为本地存储模式（仅本设备可见）'}</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <button data-action="copy-room-code" class="pill-btn w-full py-3.5 bg-terra text-paper text-[15px] font-medium">
+              复制房间码
+            </button>
+            <button data-action="leave-room" class="pill-btn w-full py-3 bg-oat text-taupe hover:text-roast text-[14px] font-medium">
+              切换 / 退出房间
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openWeatherModal() {
+      openModal(`
+        <div class="p-6 pb-safe space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[18px] font-bold text-roast">设置天气与温度</h3>
+            <button data-action="close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-medium text-taupe">当前 / 周末预计温度</span>
+              <span id="weather-modal-temp-val" class="text-[20px] font-bold text-terra tabular-nums">${weatherState.temp}°C</span>
+            </div>
+            <input
+              id="input-weather-temp"
+              type="range"
+              min="-5"
+              max="38"
+              step="1"
+              value="${weatherState.temp}"
+              class="w-full accent-[#B85D43] cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] text-muted">
+              <span>-5°C 严寒</span>
+              <span>15°C 微凉</span>
+              <span>26°C 偏热</span>
+              <span>38°C 酷暑</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-[13px] font-medium text-taupe">天气状况</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${Object.entries(WEATHER_CONDITIONS).map(([key, info]) => `
+                <button
+                  type="button"
+                  data-action="set-weather-cond"
+                  data-cond="${key}"
+                  class="pill-btn py-2.5 px-4 text-[14px] font-medium flex items-center justify-center gap-2 ${weatherState.condition === key ? 'bg-roast text-paper' : 'bg-oat text-roast'}"
+                >
+                  <span>${info.emoji}</span>
+                  <span>${info.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button data-action="locate-weather" class="pill-btn py-3 bg-oat text-roast text-[14px] font-medium">
+              自动定位获取
+            </button>
+            <button data-action="close-modal" class="pill-btn py-3 bg-terra text-paper text-[14px] font-medium">
+              完成
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ==========================================
+    // 8. 摇一摇核心逻辑与手机晃动感应
+    // ==========================================
+    function triggerShake() {
+      if (isShaking || !roomData) return;
+      const dishes = roomData.dishes || [];
+      const pool = shakeTagFilter === '全部'
+        ? dishes
+        : dishes.filter(d => (d.tagIds || []).includes(shakeTagFilter));
+
+      if (pool.length === 0) {
+        showToast('当前筛选下没有菜品哦');
+        return;
+      }
+
+      isShaking = true;
+      renderCurrentView();
+
+      setTimeout(() => {
+        let candidates = pool;
+        if (pool.length > 1 && shakeResultDish) {
+          candidates = pool.filter(d => d.id !== shakeResultDish.id);
+        }
+        shakeResultDish = candidates[Math.floor(Math.random() * candidates.length)];
+        isShaking = false;
+        renderCurrentView();
+      }, 650);
+    }
+
+    function handleDeviceMotion(event) {
+      if (activeTab !== 'shake' || isShaking) return;
+      const acc = event.accelerationIncludingGravity || event.acceleration;
+      if (!acc) return;
+      const total = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+      const now = Date.now();
+      if (total > 26 && now - lastShakeTime > 1200) {
+        lastShakeTime = now;
+        triggerShake();
+      }
+    }
+
+    async function enableMotionSensor() {
+      if (motionEnabled) {
+        showToast('晃动感应已开启，试着摇一摇手机吧');
+        return;
+      }
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') {
+            showToast('未获得手机感应权限，可直接点按钮抽菜');
+            return;
+          }
+        }
+        window.addEventListener('devicemotion', handleDeviceMotion);
+        motionEnabled = true;
+        renderCurrentView();
+        showToast('已开启手机晃动感应');
+      } catch (err) {
+        showToast('当前设备不支持晃动感应，可直接点击按钮');
+      }
+    }
+
+    // ==========================================
+    // 9. 事件监听绑定
+    // ==========================================
+    document.getElementById('btn-create-room').addEventListener('click', () => {
+      joinRoom(generateRoomCode(), true);
+    });
+
+    document.getElementById('form-join-room').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-join-code');
+      joinRoom(input.value, false);
+    });
+
+    document.getElementById('btn-room-pill').addEventListener('click', openRoomModal);
+    document.getElementById('btn-open-tags').addEventListener('click', openTagsManagerModal);
+    document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === 'close-modal') {
+        closeModal();
+      } else if (action === 'confirm-yes') {
+        const cb = pendingConfirmCallback;
+        closeModal();
+        if (typeof cb === 'function') cb();
+      } else if (action === 'goto-tab') {
+        activeTab = target.dataset.tab;
+        renderCurrentView();
+      } else if (action === 'toggle-auto-heat') {
+        roomData.autoHeat = !roomData.autoHeat;
+        saveRoomData();
+      } else if (action === 'inc-want') {
+        const item = (roomData.weekendItems || []).find(w => w.id === target.dataset.id);
+        if (item) {
+          item.wantCount = (item.wantCount || 1) + 1;
+          saveRoomData();
+          const numEl = document.getElementById(`want-num-${item.id}`);
+          if (numEl) {
+            numEl.classList.remove('animate-pop');
+            void numEl.offsetWidth;
+            numEl.classList.add('animate-pop');
+          }
+        }
+      } else if (action === 'set-expectation') {
+        const item = (roomData.weekendItems || []).find(w => w.id === target.dataset.id);
+        if (item) {
+          item.expectation = Number(target.dataset.level) || 1;
+          saveRoomData();
+        }
+      } else if (action === 'toggle-complete') {
+        const item = (roomData.weekendItems || []).find(w => w.id === target.dataset.id);
+        if (item) {
+          item.completed = !item.completed;
+          saveRoomData();
+        }
+      } else if (action === 'remove-weekend') {
+        roomData.weekendItems = (roomData.weekendItems || []).filter(w => w.id !== target.dataset.id);
+        saveRoomData();
+        showToast('已移出周末清单');
+      } else if (action === 'clear-weekend') {
+        openConfirmModal(
+          '开启新一周？',
+          '这会清空当前的周末点菜清单（菜谱库里的菜品都会完整保留）。',
+          '确认清空',
+          () => {
+            roomData.weekendItems = [];
+            saveRoomData();
+            showToast('已开启新一周清单');
+          }
+        );
+      } else if (action === 'add-to-weekend') {
+        const dishId = target.dataset.id;
+        const exists = (roomData.weekendItems || []).some(w => w.dishId === dishId);
+        if (exists) {
+          showToast('这道菜已经在周末清单里啦');
+        } else {
+          roomData.weekendItems.unshift({
+            id: generateId('wk'),
+            dishId,
+            wantCount: 1,
+            expectation: 3,
+            completed: false
+          });
+          saveRoomData();
+          showToast('已加入周末清单');
+          if (!document.getElementById('modal-root').classList.contains('hidden')) {
+            openDishDetailModal(dishId);
+          }
+        }
+      } else if (action === 'open-detail') {
+        openDishDetailModal(target.dataset.id);
+      } else if (action === 'open-dish-form') {
+        openDishFormModal(target.dataset.id || '');
+      } else if (action === 'delete-dish') {
+        const dishId = target.dataset.id;
+        openConfirmModal(
+          '删除这道菜？',
+          '删除后会同时从菜品库和周末清单中移除，无法撤销。',
+          '确认删除',
+          () => {
+            roomData.dishes = (roomData.dishes || []).filter(d => d.id !== dishId);
+            roomData.weekendItems = (roomData.weekendItems || []).filter(w => w.dishId !== dishId);
+            if (shakeResultDish && shakeResultDish.id === dishId) shakeResultDish = null;
+            saveRoomData();
+            showToast('已删除菜品');
+          }
+        );
+      } else if (action === 'set-all-filter') {
+        allTagFilter = target.dataset.tag;
+        renderCurrentView();
+      } else if (action === 'set-shake-filter') {
+        shakeTagFilter = target.dataset.tag;
+        shakeResultDish = null;
+        renderCurrentView();
+      } else if (action === 'trigger-shake') {
+        triggerShake();
+      } else if (action === 'enable-motion') {
+        enableMotionSensor();
+      } else if (action === 'pick-emoji') {
+        currentFormEmoji = target.dataset.emoji;
+        document.querySelectorAll('[data-action="pick-emoji"]').forEach(btn => {
+          const active = btn.dataset.emoji === currentFormEmoji;
+          btn.className = `w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-lg transition ${active ? 'bg-terra-soft ring-2 ring-terra/40' : 'bg-oat'}`;
+        });
+        updateFormMediaPreview();
+      } else if (action === 'clear-form-image') {
+        currentFormImageUrl = '';
+        const input = document.getElementById('input-form-image-url');
+        if (input) input.value = '';
+        updateFormMediaPreview();
+      } else if (action === 'save-dimension-name') {
+        const input = document.getElementById('input-dimension-name');
+        const val = (input?.value || '').trim();
+        if (val) {
+          roomData.customDimension.name = val;
+          saveRoomData();
+          showToast('维度名称已更新');
+        }
+      } else if (action === 'delete-tag') {
+        const id = target.dataset.id;
+        roomData.customDimension.tags = (roomData.customDimension.tags || []).filter(t => t.id !== id);
+        if (shakeTagFilter === id) shakeTagFilter = '全部';
+        if (allTagFilter === id) allTagFilter = '全部';
+        saveRoomData();
+        openTagsManagerModal();
+        showToast('已删除标签');
+      } else if (action === 'copy-room-code') {
+        if (copyTextToClipboard(currentRoomCode)) {
+          showToast(`已复制房间码：${currentRoomCode}`);
+        } else {
+          showToast('复制失败，请手动记录房间码');
+        }
+      } else if (action === 'leave-room') {
+        leaveRoom();
+      } else if (action === 'locate-weather') {
+        closeModal();
+        fetchLocalWeather();
+      } else if (action === 'open-weather-modal') {
+        openWeatherModal();
+      } else if (action === 'refresh-weather-recs') {
+        weatherState.recSeed += 1;
+        renderCurrentView();
+      } else if (action === 'set-weather-cond') {
+        weatherState.condition = target.dataset.cond || 'cloudy';
+        weatherState.sourceLabel = '手动设置';
+        weatherState.recSeed = 0;
+        openWeatherModal();
+        renderCurrentView();
+      }
+    });
+
+    document.body.addEventListener('input', (e) => {
+      if (e.target.id === 'input-search-dish') {
+        searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        renderCurrentView();
+        const newInput = document.getElementById('input-search-dish');
+        if (newInput) {
+          newInput.focus();
+          newInput.setSelectionRange(pos, pos);
+        }
+      } else if (e.target.id === 'input-form-image-url') {
+        currentFormImageUrl = e.target.value.trim();
+        updateFormMediaPreview();
+      } else if (e.target.id === 'input-weather-temp') {
+        weatherState.temp = Number(e.target.value);
+        weatherState.sourceLabel = '手动设置';
+        weatherState.recSeed = 0;
+        const valEl = document.getElementById('weather-modal-temp-val');
+        if (valEl) valEl.textContent = `${weatherState.temp}°C`;
+        renderCurrentView();
+      }
+    });
+
+    document.body.addEventListener('change', (e) => {
+      if (e.target.name === 'type' && e.target.closest('#form-dish')) {
+        const isTakeout = e.target.value === 'takeout';
+        document.getElementById('fields-home')?.classList.toggle('hidden', isTakeout);
+        document.getElementById('fields-takeout')?.classList.toggle('hidden', !isTakeout);
+      }
+    });
+
+    document.body.addEventListener('submit', (e) => {
+      if (e.target.id === 'form-dish') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const editId = e.target.dataset.editId;
+        const name = (fd.get('name') || '').trim();
+        if (!name) return;
+
+        const payload = {
+          type: fd.get('type') || 'home',
+          name,
+          imageUrl: currentFormImageUrl || '',
+          emoji: currentFormEmoji || (fd.get('type') === 'takeout' ? '🍔' : '🥘'),
+          ingredients: (fd.get('ingredients') || '').trim(),
+          steps: (fd.get('steps') || '').trim(),
+          videoUrl: extractUrl(fd.get('videoUrl') || ''),
+          note: (fd.get('note') || '').trim(),
+          tagIds: fd.getAll('tagIds')
+        };
+
+        if (editId) {
+          const idx = (roomData.dishes || []).findIndex(d => d.id === editId);
+          if (idx > -1) roomData.dishes[idx] = { ...roomData.dishes[idx], ...payload };
+          showToast('菜品已更新');
+        } else {
+          roomData.dishes.unshift({ id: generateId('dish'), ...payload, createdAt: Date.now() });
+          showToast('已添加新菜品');
+        }
+        closeModal();
+        saveRoomData();
+      } else if (e.target.id === 'form-tag') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = (fd.get('name') || '').trim();
+        if (!name) return;
+        roomData.customDimension.tags.push({
+          id: generateId('tag'),
+          name,
+          color: fd.get('color') || 'terracotta'
+        });
+        saveRoomData();
+        openTagsManagerModal();
+        showToast('已添加新标签');
+      }
+    });
+
+    // ==========================================
+    // 10. 启动应用
+    // ==========================================
+    async function bootstrap() {
+      await initFirebase();
+      const hashMatch = window.location.hash.match(/room=([a-z0-9-]+)/i);
+      let savedCode = '';
+      try {
+        savedCode = localStorage.getItem(LOCAL_ROOM_KEY) || '';
+      } catch (e) {}
+
+      const initialCode = (hashMatch && hashMatch[1]) ? hashMatch[1] : savedCode;
+      if (initialCode) {
+        await joinRoom(initialCode, false);
+      } else {
+        document.getElementById('entry-view').classList.remove('hidden');
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
