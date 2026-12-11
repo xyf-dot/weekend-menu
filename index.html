@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="周末吃什么" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FAF7F2" />
   <title>周末吃什么 · 两人私人菜单</title>
+  <!-- 专属暖色美食网页图标 -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23B85D43'/%3E%3Cpath d='M42 96h96c0 27-21.5 48-48 48s-48-21-48-48z' fill='%23FFFDF9'/%3E%3Crect x='34' y='88' width='112' height='12' rx='6' fill='%23FAF7F2'/%3E%3Cpath d='M68 72c0-10 8-12 8-22M90 68c0-10 8-12 8-22M112 72c0-10 8-12 8-22' stroke='%23FFFDF9' stroke-width='7' stroke-linecap='round' fill='none' opacity='0.92'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -228,22 +236,29 @@
   <div id="app-view" class="hidden min-h-screen max-w-lg mx-auto relative flex flex-col">
     <!-- 顶部毛玻璃导航栏 -->
     <header class="sticky top-0 z-30 ios-glass-top px-5 pt-safe pb-3">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-2">
         <button id="btn-room-pill" class="pill-btn inline-flex items-center gap-2 px-3.5 py-1.5 bg-paper border border-roast/10 text-[13px] font-medium text-roast">
           <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-[#C89B6E]"></span>
-          <span id="header-room-code" class="font-mono tracking-tight max-w-[140px] truncate">---</span>
+          <span id="header-room-code" class="font-mono tracking-tight max-w-[120px] truncate">---</span>
           <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
           </svg>
         </button>
 
-        <button id="btn-open-tags" class="pill-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-paper border border-roast/10 text-[13px] font-medium text-taupe hover:text-roast" title="管理自定义标签">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
-          </svg>
-          <span>标签</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-open-board" class="pill-btn inline-flex items-center gap-1 px-3 py-1.5 bg-terra-soft border border-terra/20 text-[12px] font-semibold text-terra hover:bg-terra/15" title="家庭红黑榜">
+            <span>🏆</span>
+            <span>红黑榜</span>
+          </button>
+
+          <button id="btn-open-tags" class="pill-btn inline-flex items-center gap-1 px-3 py-1.5 bg-paper border border-roast/10 text-[12px] font-medium text-taupe hover:text-roast" title="管理自定义标签">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+            </svg>
+            <span>标签</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -297,6 +312,95 @@
     const SUPABASE_STORAGE_BUCKET = 'dish-photos';
 
     // ==========================================
+    // 0. 专属手机桌面图标（iOS Apple Touch Icon + Android PWA Manifest）
+    // ==========================================
+    function setupPwaAppIcon() {
+      try {
+        const size = 192;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 暖陶土红圆角背景
+        ctx.fillStyle = '#B85D43';
+        ctx.fillRect(0, 0, size, size);
+
+        // 柔和径向高光
+        const grad = ctx.createRadialGradient(size * 0.3, size * 0.25, 10, size * 0.5, size * 0.5, size * 0.75);
+        grad.addColorStop(0, 'rgba(255, 253, 249, 0.16)');
+        grad.addColorStop(1, 'rgba(46, 36, 30, 0.12)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 奶白色碗身
+        ctx.fillStyle = '#FFFDF9';
+        ctx.beginPath();
+        ctx.arc(size / 2, size * 0.54, size * 0.27, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+
+        // 碗沿
+        ctx.fillStyle = '#FAF7F2';
+        ctx.beginPath();
+        const rimX = size * 0.19;
+        const rimY = size * 0.49;
+        const rimW = size * 0.62;
+        const rimH = size * 0.07;
+        const r = rimH / 2;
+        ctx.moveTo(rimX + r, rimY);
+        ctx.lineTo(rimX + rimW - r, rimY);
+        ctx.quadraticCurveTo(rimX + rimW, rimY, rimX + rimW, rimY + r);
+        ctx.quadraticCurveTo(rimX + rimW, rimY + rimH, rimX + rimW - r, rimY + rimH);
+        ctx.lineTo(rimX + r, rimY + rimH);
+        ctx.quadraticCurveTo(rimX, rimY + rimH, rimX, rimY + r);
+        ctx.quadraticCurveTo(rimX, rimY, rimX + r, rimY);
+        ctx.fill();
+
+        // 碗底小底座
+        ctx.fillStyle = '#F6EAE5';
+        ctx.fillRect(size * 0.39, size * 0.79, size * 0.22, size * 0.045);
+
+        // 三缕袅袅热气
+        ctx.strokeStyle = 'rgba(255, 253, 249, 0.92)';
+        ctx.lineWidth = 7.5;
+        ctx.lineCap = 'round';
+        [0.37, 0.5, 0.63].forEach((rx, idx) => {
+          const x = size * rx;
+          const topY = idx === 1 ? size * 0.23 : size * 0.27;
+          const botY = size * 0.41;
+          ctx.beginPath();
+          ctx.moveTo(x, botY);
+          ctx.bezierCurveTo(x - 7, botY - 12, x + 7, topY + 12, x, topY);
+          ctx.stroke();
+        });
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const touchLink = document.getElementById('apple-touch-icon');
+        if (touchLink) touchLink.href = pngDataUrl;
+
+        // 注入动态 Web App Manifest（安卓主屏幕图标 & 全屏独立窗口）
+        const manifest = {
+          name: '周末吃什么 · 两人私人菜单',
+          short_name: '周末吃什么',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          background_color: '#FAF7F2',
+          theme_color: '#FAF7F2',
+          icons: [
+            { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestUrl;
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    }
+
+    // ==========================================
     // 1. 低饱和大地色系标签与常用美食 Emoji 集合
     // ==========================================
     const EARTH_TAG_COLORS = [
@@ -309,11 +413,11 @@
 
     // 从夯到拉 五档点评体系
     const TIER_RATINGS = [
-      { id: 'hang', label: '夯', desc: '封神必复刻', bg: '#F6EAE5', text: '#9E4B34', border: 'rgba(184,93,67,0.34)' },
-      { id: 'top', label: '顶级', desc: '惊艳超好吃', bg: '#F5ECE0', text: '#8C5E28', border: 'rgba(140,94,40,0.30)' },
-      { id: 'good', label: '人上人', desc: '稳妥很下饭', bg: '#ECF1EC', text: '#46604B', border: 'rgba(70,96,75,0.28)' },
-      { id: 'npc', label: 'NPC', desc: '普普通通', bg: '#EFEAE3', text: '#635850', border: 'rgba(99,88,80,0.22)' },
-      { id: 'la', label: '拉完了', desc: '翻车避雷', bg: '#EAECEF', text: '#4C5866', border: 'rgba(76,88,102,0.28)' }
+      { id: 'hang', rank: 5, emoji: '🔥', label: '夯', desc: '封神必复刻', bg: '#F6EAE5', text: '#9E4B34', border: 'rgba(184,93,67,0.34)' },
+      { id: 'top', rank: 4, emoji: '✨', label: '顶级', desc: '惊艳超好吃', bg: '#F5ECE0', text: '#8C5E28', border: 'rgba(140,94,40,0.30)' },
+      { id: 'good', rank: 3, emoji: '👍', label: '人上人', desc: '稳妥很下饭', bg: '#ECF1EC', text: '#46604B', border: 'rgba(70,96,75,0.28)' },
+      { id: 'npc', rank: 2, emoji: '😐', label: 'NPC', desc: '普普通通', bg: '#EFEAE3', text: '#635850', border: 'rgba(99,88,80,0.22)' },
+      { id: 'la', rank: 1, emoji: '💣', label: '拉完了', desc: '翻车避雷', bg: '#EAECEF', text: '#4C5866', border: 'rgba(76,88,102,0.28)' }
     ];
 
     const FOOD_EMOJIS = ['🥘', '🍲', '🌶️', '🐟', '🥩', '🍅', '🥣', '🍜', '🍔', '🧋', '🍗', '🍰', '🥗', '🥟'];
@@ -374,7 +478,7 @@
     let roomData = null;
 
     // ==========================================
-    // 3. 工具函数
+    // 3. 工具函数 & 战绩统计
     // ==========================================
     function generateId(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -700,6 +804,87 @@
       const t = getTierInfo(tierId);
       if (!t) return '';
       return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:${t.bg};color:${t.text};border:1px solid ${t.border};">${escapeHtml(t.label)}${showDesc ? `<span class="font-normal opacity-80">· ${escapeHtml(t.desc)}</span>` : ''}</span>`;
+    }
+
+    // 汇总每道菜在「本周清单」+「每周历史」中的做菜次数、从夯到拉战绩、实拍与点评
+    function getDishStatsMap() {
+      const map = new Map();
+      if (!roomData) return map;
+
+      const dishById = new Map((roomData.dishes || []).map(d => [d.id, d]));
+
+      const ensureEntry = (key, fallbackMeta = {}) => {
+        if (!map.has(key)) {
+          const liveDish = dishById.get(key);
+          map.set(key, {
+            dishId: liveDish ? liveDish.id : (fallbackMeta.dishId || key),
+            existsInCatalog: !!liveDish,
+            dishName: liveDish?.name || fallbackMeta.dishName || '已删除菜品',
+            dishEmoji: liveDish?.emoji || fallbackMeta.dishEmoji || '🥘',
+            dishType: liveDish?.type || fallbackMeta.dishType || 'home',
+            dishImageUrl: liveDish?.imageUrl || fallbackMeta.dishImageUrl || '',
+            cookCount: 0,
+            latestTier: '',
+            bestTier: '',
+            latestReview: '',
+            latestPhoto: '',
+            records: []
+          });
+        }
+        return map.get(key);
+      };
+
+      const appendRecord = (entry, rec) => {
+        entry.cookCount += 1;
+        entry.records.push(rec);
+        if (rec.tier) {
+          if (!entry.latestTier) entry.latestTier = rec.tier;
+          const curBestRank = getTierInfo(entry.bestTier)?.rank || 0;
+          const newRank = getTierInfo(rec.tier)?.rank || 0;
+          if (newRank > curBestRank) entry.bestTier = rec.tier;
+        }
+        if (rec.review && !entry.latestReview) entry.latestReview = rec.review;
+        if (rec.photos.length > 0 && !entry.latestPhoto) entry.latestPhoto = rec.photos[0];
+      };
+
+      // 1. 先扫描本周清单（最新）
+      const curWeekLabel = roomData.currentWeek?.shortLabel || getWeekDateRange().shortLabel;
+      (roomData.weekendList || []).forEach(item => {
+        const hasActivity = !!item.completed || !!item.tier || (Array.isArray(item.photos) && item.photos.length > 0) || !!(item.review || '').trim();
+        if (!hasActivity) return;
+        const entry = ensureEntry(item.dishId, { dishId: item.dishId });
+        appendRecord(entry, {
+          weekLabel: `本周 (${curWeekLabel})`,
+          tier: item.tier || '',
+          review: (item.review || '').trim(),
+          photos: Array.isArray(item.photos) ? [...item.photos] : [],
+          timestamp: item.reviewedAt || item.addedAt || Date.now()
+        });
+      });
+
+      // 2. 再扫描每周历史（按归档倒序）
+      (roomData.weekHistory || []).forEach(week => {
+        const label = week.shortLabel || week.label || '往期周末';
+        (week.items || []).forEach(it => {
+          const key = it.dishId || `deleted_${it.dishName}`;
+          const entry = ensureEntry(key, {
+            dishId: it.dishId,
+            dishName: it.dishName,
+            dishEmoji: it.dishEmoji,
+            dishType: it.dishType,
+            dishImageUrl: it.dishImageUrl
+          });
+          appendRecord(entry, {
+            weekLabel: label,
+            tier: it.tier || '',
+            review: (it.review || '').trim(),
+            photos: Array.isArray(it.photos) ? [...it.photos] : [],
+            timestamp: week.archivedAt || 0
+          });
+        });
+      });
+
+      return map;
     }
 
     function getTagStyle(colorId) {
@@ -1448,7 +1633,6 @@
         'Content-Type': 'application/json',
         ...extra
       };
-      // 兼容旧版 JWT anon key 与新版 sb_publishable_ key
       if (key.startsWith('eyJ')) {
         headers.Authorization = `Bearer ${key}`;
       }
@@ -1514,7 +1698,6 @@
       syncTimer = setInterval(async () => {
         if (document.visibilityState !== 'visible') return;
         if (isSyncingNow || isPushingNow || !currentRoomCode || !roomData) return;
-        // 正在编辑弹窗时暂停自动覆盖，避免打断输入
         const modalRoot = document.getElementById('modal-root');
         if (modalRoot && !modalRoot.classList.contains('hidden')) return;
 
@@ -1673,7 +1856,6 @@
       document.getElementById('header-room-code').textContent = code;
       updateSyncDot(isSupabaseConfigured ? 'cloud' : 'local');
 
-      // 先读取本机已有数据，保证秒开且绝不丢弃用户辛苦加好的图
       const localData = loadLocalRoom(code);
       if (localData) {
         roomData = localData;
@@ -1693,13 +1875,11 @@
               upgradeRoomCatalogIfNeeded(roomData);
               saveLocalRoom(code, roomData);
             } else {
-              // 本机数据更新（例如电脑刚传好照片，首次接入云端）-> 自动推上云端
               roomData = localData;
               upgradeRoomCatalogIfNeeded(roomData);
               await pushCloudRoom(code, roomData);
             }
           } else {
-            // 云端还没有这个房间 -> 用本机已有数据（含照片）或默认数据初始化云端
             roomData = localData || getDefaultRoomData(code);
             upgradeRoomCatalogIfNeeded(roomData);
             saveLocalRoom(code, roomData);
@@ -2058,23 +2238,43 @@
       };
 
       const renderHistorySection = () => {
+        const statsMap = getDishStatsMap();
+        const ratedCount = Array.from(statsMap.values()).filter(s => s.latestTier).length;
+
+        const boardBanner = ratedCount > 0 ? `
+          <button data-action="open-board" class="editorial-card-warm w-full p-4 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-terra-soft flex items-center justify-center text-xl shrink-0">🏆</div>
+              <div>
+                <p class="text-[14px] font-bold text-roast">查看「从夯到拉」家庭红黑榜</p>
+                <p class="text-[12px] text-taupe">已收录 ${ratedCount} 道菜的战绩与避雷记录</p>
+              </div>
+            </div>
+            <span class="text-[13px] font-semibold text-terra shrink-0">查看 →</span>
+          </button>
+        ` : '';
+
         if (historyList.length === 0) {
           return `
-            <div class="editorial-card p-8 text-center space-y-3">
-              <div class="text-3xl">🗓️</div>
-              <p class="text-[15px] font-semibold text-roast">还没有归档的每周历史</p>
-              <p class="text-[13px] text-taupe leading-relaxed">
-                在「本周清单」里做完菜、传好实拍照片和「从夯到拉」点评后，点击右上角「归档并开启新一周」，就会按每周日期永久珍藏在这里啦。
-              </p>
-              <button data-wk-subtab="current" class="pill-btn px-5 py-2.5 bg-terra text-paper text-[13px] font-medium">
-                回到本周清单
-              </button>
+            <div class="space-y-4">
+              ${boardBanner}
+              <div class="editorial-card p-8 text-center space-y-3">
+                <div class="text-3xl">🗓️</div>
+                <p class="text-[15px] font-semibold text-roast">还没有归档的每周历史</p>
+                <p class="text-[13px] text-taupe leading-relaxed">
+                  在「本周清单」里做完菜、传好实拍照片和「从夯到拉」点评后，点击右上角「归档并开启新一周」，就会按每周日期永久珍藏在这里啦。
+                </p>
+                <button data-wk-subtab="current" class="pill-btn px-5 py-2.5 bg-terra text-paper text-[13px] font-medium">
+                  回到本周清单
+                </button>
+              </div>
             </div>
           `;
         }
 
         return `
           <div class="space-y-4">
+            ${boardBanner}
             ${historyList.map(week => {
               const items = Array.isArray(week.items) ? week.items : [];
               const photoTotal = items.reduce((sum, it) => sum + (Array.isArray(it.photos) ? it.photos.length : 0), 0);
@@ -2284,6 +2484,7 @@
       } else if (shakeResultDish) {
         const d = shakeResultDish;
         const inList = isInWeekendList(d.id);
+        const stats = getDishStatsMap().get(d.id);
         resultHtml = `
           <div class="editorial-card-warm overflow-hidden animate-card-in">
             <button data-action="view-dish" data-dishid="${d.id}" class="block w-full text-left">
@@ -2300,6 +2501,7 @@
                   <span class="text-[12px] font-medium text-terra">${d.type === 'takeout' ? '外食 / 外卖灵感' : '自家厨房灵感'}</span>
                   <h2 class="text-[22px] font-bold text-roast leading-snug mt-0.5">${escapeHtml(d.name)}</h2>
                 </div>
+                ${stats?.latestTier ? renderTierBadge(stats.latestTier) : ''}
               </div>
 
               <div class="flex flex-wrap gap-1.5">
@@ -2373,9 +2575,10 @@
       `;
     }
 
-    // --- Tab 3: 全部菜品（混合展示） ---
+    // --- Tab 3: 全部菜品（混合展示 + 历史战绩徽章） ---
     function renderAllDishesView() {
       const tags = roomData?.customDimension?.tags || [];
+      const statsMap = getDishStatsMap();
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = (roomData.dishes || []).filter(d => {
@@ -2437,6 +2640,7 @@
               </div>
             ` : filtered.map(d => {
               const inList = isInWeekendList(d.id);
+              const stats = statsMap.get(d.id);
               return `
                 <div class="editorial-card p-3.5 flex items-center gap-3.5">
                   <button data-action="view-dish" data-dishid="${d.id}" class="flex-1 min-w-0 flex items-center gap-3.5 text-left">
@@ -2449,6 +2653,12 @@
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-oat text-taupe">${d.type === 'takeout' ? '外食/外卖' : '在家做'}</span>
                         ${renderTagPills(d.tagIds, 2)}
                       </div>
+                      ${stats && (stats.cookCount > 0 || stats.latestTier) ? `
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          <span class="text-[11px] font-medium text-taupe">做过 ${stats.cookCount} 次</span>
+                          ${stats.latestTier ? renderTierBadge(stats.latestTier) : ''}
+                        </div>
+                      ` : ''}
                     </div>
                   </button>
 
@@ -2572,6 +2782,153 @@
       };
     }
 
+    // --- 家庭红黑榜（「从夯到拉」战绩榜） ---
+    function openTierBoardModal(initialFilter = 'all') {
+      let boardFilter = initialFilter;
+      const statsList = Array.from(getDishStatsMap().values()).filter(s => s.latestTier);
+
+      const renderInner = () => {
+        const tierCounts = {};
+        TIER_RATINGS.forEach(t => { tierCounts[t.id] = 0; });
+        statsList.forEach(s => {
+          if (tierCounts[s.latestTier] !== undefined) tierCounts[s.latestTier] += 1;
+        });
+
+        const groupsToShow = boardFilter === 'all'
+          ? TIER_RATINGS
+          : TIER_RATINGS.filter(t => t.id === boardFilter);
+
+        const bodyHtml = statsList.length === 0 ? `
+          <div class="py-12 text-center space-y-3">
+            <div class="text-4xl">🏆</div>
+            <p class="text-[16px] font-bold text-roast">家庭红黑榜还空着呢</p>
+            <p class="text-[13px] text-taupe max-w-[260px] mx-auto leading-relaxed">
+              在「周末清单」的菜品下方点一下「📷 传实拍纪念 · 评一下『从夯到拉』」，你们的封神菜和翻车避雷榜就会自动长出来！
+            </p>
+          </div>
+        ` : groupsToShow.map(tier => {
+          const items = statsList
+            .filter(s => s.latestTier === tier.id)
+            .sort((a, b) => b.cookCount - a.cookCount);
+          if (!items.length) return '';
+
+          return `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-bold" style="background:${tier.bg};color:${tier.text};border:1px solid ${tier.border};">
+                    <span>${tier.emoji}</span>
+                    <span>${escapeHtml(tier.label)} · ${escapeHtml(tier.desc)}</span>
+                  </span>
+                </div>
+                <span class="text-[12px] text-muted">${items.length} 道</span>
+              </div>
+
+              <div class="space-y-2.5">
+                ${items.map(item => {
+                  const previewDish = {
+                    name: item.dishName,
+                    emoji: item.dishEmoji,
+                    type: item.dishType,
+                    imageUrl: item.latestPhoto || item.dishImageUrl
+                  };
+                  const inList = item.existsInCatalog && isInWeekendList(item.dishId);
+                  return `
+                    <div class="rounded-[16px] bg-cream border border-roast/[0.07] p-3 flex items-center gap-3">
+                      <button
+                        type="button"
+                        data-board-view="${item.existsInCatalog ? escapeHtml(item.dishId) : ''}"
+                        class="flex-1 min-w-0 flex items-center gap-3 text-left"
+                      >
+                        ${renderDishMedia(previewDish, 'w-14 h-14 rounded-[12px]', 'text-2xl')}
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <h4 class="text-[15px] font-semibold text-roast truncate">${escapeHtml(item.dishName)}</h4>
+                            <span class="text-[11px] text-muted shrink-0">做过 ${item.cookCount} 次</span>
+                          </div>
+                          ${item.latestReview ? `
+                            <p class="text-[12px] text-taupe line-clamp-1 mt-0.5">“${escapeHtml(item.latestReview)}”</p>
+                          ` : `
+                            <p class="text-[11px] text-muted mt-0.5">${item.latestPhoto ? '已存实拍纪念照' : '点击查看菜谱与战绩'}</p>
+                          `}
+                        </div>
+                      </button>
+
+                      ${item.existsInCatalog ? `
+                        <button
+                          type="button"
+                          data-board-add="${escapeHtml(item.dishId)}"
+                          class="pill-btn px-3 py-1.5 text-[11px] font-medium shrink-0 ${inList ? 'bg-oat text-muted' : 'bg-paper border border-roast/15 text-roast hover:border-terra hover:text-terra'}"
+                        >
+                          ${inList ? '已在清单' : '+ 周末'}
+                        </button>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        openModal(`
+          <div class="px-6 pt-5 pb-3 border-b border-roast/[0.08] flex items-center justify-between shrink-0">
+            <div>
+              <p class="text-[11px] font-medium text-terra">两人做菜战绩统计</p>
+              <h3 class="text-[18px] font-bold text-roast">🏆 从夯到拉 · 家庭红黑榜</h3>
+            </div>
+            <button id="btn-close-modal" class="w-8 h-8 rounded-full bg-oat flex items-center justify-center text-taupe shrink-0">✕</button>
+          </div>
+
+          ${statsList.length > 0 ? `
+            <div class="px-6 pt-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-b border-roast/[0.05]">
+              <button data-board-filter="all" class="pill-btn px-3 py-1 text-[12px] font-medium shrink-0 ${boardFilter === 'all' ? 'bg-roast text-paper' : 'bg-oat text-taupe'}">
+                全部 (${statsList.length})
+              </button>
+              ${TIER_RATINGS.map(t => `
+                <button data-board-filter="${t.id}" class="pill-btn px-3 py-1 text-[12px] font-medium shrink-0 ${boardFilter === t.id ? 'bg-roast text-paper' : 'bg-oat text-taupe'}">
+                  ${t.label} (${tierCounts[t.id]})
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="p-6 space-y-5 overflow-y-auto flex-1 pb-safe">
+            ${bodyHtml || '<p class="text-center text-[13px] text-muted py-8">这个档位下还没有菜品哦</p>'}
+          </div>
+        `);
+
+        document.getElementById('btn-close-modal').onclick = closeModal;
+
+        document.querySelectorAll('[data-board-filter]').forEach(btn => {
+          btn.onclick = () => {
+            boardFilter = btn.dataset.boardFilter;
+            renderInner();
+          };
+        });
+
+        document.querySelectorAll('[data-board-view]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.boardView;
+            if (id) openDishDetailModal(id);
+          };
+        });
+
+        document.querySelectorAll('[data-board-add]').forEach(btn => {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.boardAdd;
+            if (id) {
+              await addToWeekendList(id);
+              renderInner();
+            }
+          };
+        });
+      };
+
+      renderInner();
+    }
+
     // --- 房间管理与云同步/备份抽屉 ---
     function openRoomModal() {
       const shareUrl = `${window.location.origin}${window.location.pathname}#room=${currentRoomCode}`;
@@ -2674,12 +3031,13 @@
       });
     }
 
-    // --- 菜品详情抽屉 ---
+    // --- 菜品详情抽屉（含历史做菜战绩与回忆） ---
     function openDishDetailModal(dishId) {
       const dish = (roomData?.dishes || []).find(d => d.id === dishId);
       if (!dish) return;
       const inList = isInWeekendList(dish.id);
       const videoUrl = extractUrl(dish.videoUrl || '');
+      const stats = getDishStatsMap().get(dish.id);
 
       openModal(`
         <div class="overflow-y-auto flex-1">
@@ -2699,6 +3057,35 @@
               </div>
               <h2 class="text-[22px] font-bold text-roast leading-snug">${escapeHtml(dish.name)}</h2>
             </div>
+
+            ${stats && stats.records.length > 0 ? `
+              <div class="p-4 rounded-[16px] bg-terra-soft/55 border border-terra/15 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[12px] font-bold text-roast">🏆 我们的战绩（做过 ${stats.cookCount} 次）</span>
+                  ${stats.bestTier ? renderTierBadge(stats.bestTier, true) : ''}
+                </div>
+                <div class="space-y-2.5">
+                  ${stats.records.slice(0, 3).map(rec => `
+                    <div class="rounded-[12px] bg-paper/90 p-3 space-y-2 border border-roast/[0.06]">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium text-muted">${escapeHtml(rec.weekLabel)}</span>
+                        ${rec.tier ? renderTierBadge(rec.tier) : ''}
+                      </div>
+                      ${rec.review ? `<p class="text-[13px] text-roast leading-relaxed">${escapeHtml(rec.review)}</p>` : ''}
+                      ${rec.photos.length > 0 ? `
+                        <div class="grid grid-cols-4 gap-1.5">
+                          ${rec.photos.map(src => `
+                            <button type="button" data-detail-photo="${escapeHtml(src)}" class="aspect-square rounded-[8px] overflow-hidden bg-oat border border-roast/10">
+                              <img src="${escapeHtml(src)}" class="w-full h-full object-cover" />
+                            </button>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
 
             ${dish.note ? `
               <div class="p-4 rounded-[16px] bg-cream border border-roast/[0.06]">
@@ -2742,6 +3129,9 @@
       `);
 
       document.getElementById('btn-close-modal').onclick = closeModal;
+      document.querySelectorAll('[data-detail-photo]').forEach(btn => {
+        btn.onclick = () => openPhotoLightbox(btn.dataset.detailPhoto, dish.name);
+      });
       document.getElementById('btn-detail-add-wk').onclick = async () => {
         await addToWeekendList(dish.id);
         closeModal();
@@ -3478,6 +3868,9 @@
       document.querySelectorAll('[data-action="view-dish"]').forEach(btn => {
         btn.onclick = () => openDishDetailModal(btn.dataset.dishid);
       });
+      document.querySelectorAll('[data-action="open-board"]').forEach(btn => {
+        btn.onclick = () => openTierBoardModal('all');
+      });
 
       document.querySelectorAll('[data-action="open-memory"]').forEach(btn => {
         btn.onclick = (e) => {
@@ -3598,6 +3991,8 @@
     // 12. 应用启动入口
     // ==========================================
     async function bootstrap() {
+      setupPwaAppIcon();
+
       document.getElementById('btn-create-room').onclick = () => {
         enterRoom(generateRoomCode(), true);
       };
@@ -3609,6 +4004,7 @@
       };
 
       document.getElementById('btn-room-pill').onclick = openRoomModal;
+      document.getElementById('btn-open-board').onclick = () => openTierBoardModal('all');
       document.getElementById('btn-open-tags').onclick = openTagsModal;
       document.getElementById('modal-backdrop').onclick = closeModal;
 
