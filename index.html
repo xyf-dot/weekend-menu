@@ -294,6 +294,7 @@
     // ==========================================
     const SUPABASE_URL = 'https://ikotuennrvijelkbeulc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_UxVVHg2X1-zIX7NRb_J0yQ_rWMFrvZj';
+    const SUPABASE_STORAGE_BUCKET = 'dish-photos';
 
     // ==========================================
     // 1. 低饱和大地色系标签与常用美食 Emoji 集合
@@ -477,6 +478,189 @@
         };
         reader.readAsDataURL(fileOrBlob);
       });
+    }
+
+    function compressImageToBlob(fileOrBlob, maxSize = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析图片失败'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFDF9';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(
+              (blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error('压缩图片失败'));
+              },
+              'image/jpeg',
+              quality
+            );
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      return new Blob([u8arr], { type: mime });
+    }
+
+    async function uploadBlobToSupabaseStorage(blob, folder = 'photos') {
+      if (!isSupabaseConfigured || !SUPABASE_STORAGE_BUCKET) {
+        throw new Error('未配置云端相册');
+      }
+      const roomSegment = normalizeRoomCode(currentRoomCode) || 'default';
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const objectPath = `${roomSegment}/${folder}/${fileName}`;
+      const uploadUrl = `${getSupabaseBaseUrl()}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${objectPath}`;
+      const key = SUPABASE_ANON_KEY.trim();
+      const headers = {
+        apikey: key,
+        'Content-Type': blob.type || 'image/jpeg',
+        'x-upsert': 'true'
+      };
+      if (key.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${key}`;
+      }
+      const res = await fetch(uploadUrl, {
+        method: 'POST',
+        headers,
+        body: blob
+      });
+      if (!res.ok) {
+        throw new Error(`Storage HTTP ${res.status}`);
+      }
+      return `${getSupabaseBaseUrl()}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${objectPath}`;
+    }
+
+    async function processImageForSave(fileOrBlob, maxSize = 720, quality = 0.78, folder = 'photos') {
+      if (isSupabaseConfigured) {
+        try {
+          const blob = await compressImageToBlob(fileOrBlob, maxSize, quality);
+          const publicUrl = await uploadBlobToSupabaseStorage(blob, folder);
+          return { url: publicUrl, storedInCloud: true };
+        } catch (err) {
+          // 如果还没建好 Storage 桶或网络波动，自动降级为本地压缩 Base64，不中断使用
+        }
+      }
+      const dataUrl = await compressImageFile(fileOrBlob, Math.min(maxSize, 540), Math.min(quality, 0.72));
+      return { url: dataUrl, storedInCloud: false };
+    }
+
+    function countLegacyBase64Images() {
+      if (!roomData) return 0;
+      let count = 0;
+      (roomData.dishes || []).forEach(d => {
+        if (typeof d.imageUrl === 'string' && d.imageUrl.startsWith('data:image/')) count += 1;
+      });
+      (roomData.weekendList || []).forEach(w => {
+        (w.photos || []).forEach(p => {
+          if (typeof p === 'string' && p.startsWith('data:image/')) count += 1;
+        });
+      });
+      (roomData.weekHistory || []).forEach(wk => {
+        (wk.items || []).forEach(it => {
+          if (typeof it.dishImageUrl === 'string' && it.dishImageUrl.startsWith('data:image/')) count += 1;
+          (it.photos || []).forEach(p => {
+            if (typeof p === 'string' && p.startsWith('data:image/')) count += 1;
+          });
+        });
+      });
+      return count;
+    }
+
+    async function migrateLegacyPhotosToCloud() {
+      if (!isSupabaseConfigured || !roomData) return;
+      const total = countLegacyBase64Images();
+      if (total === 0) {
+        showToast('所有照片都已经在云端大相册里啦');
+        return;
+      }
+      showToast(`正在搬运 ${total} 张旧照片到大相册，请稍候...`);
+      let migrated = 0;
+      let failed = 0;
+
+      const tryUploadDataUrl = async (dataUrl, folder) => {
+        try {
+          const blob = dataUrlToBlob(dataUrl);
+          const url = await uploadBlobToSupabaseStorage(blob, folder);
+          migrated += 1;
+          return url;
+        } catch (e) {
+          failed += 1;
+          return dataUrl;
+        }
+      };
+
+      for (const d of (roomData.dishes || [])) {
+        if (typeof d.imageUrl === 'string' && d.imageUrl.startsWith('data:image/')) {
+          d.imageUrl = await tryUploadDataUrl(d.imageUrl, 'cover');
+        }
+      }
+      for (const w of (roomData.weekendList || [])) {
+        if (Array.isArray(w.photos)) {
+          for (let i = 0; i < w.photos.length; i++) {
+            if (typeof w.photos[i] === 'string' && w.photos[i].startsWith('data:image/')) {
+              w.photos[i] = await tryUploadDataUrl(w.photos[i], 'memory');
+            }
+          }
+        }
+      }
+      for (const wk of (roomData.weekHistory || [])) {
+        for (const it of (wk.items || [])) {
+          if (typeof it.dishImageUrl === 'string' && it.dishImageUrl.startsWith('data:image/')) {
+            it.dishImageUrl = await tryUploadDataUrl(it.dishImageUrl, 'cover');
+          }
+          if (Array.isArray(it.photos)) {
+            for (let i = 0; i < it.photos.length; i++) {
+              if (typeof it.photos[i] === 'string' && it.photos[i].startsWith('data:image/')) {
+                it.photos[i] = await tryUploadDataUrl(it.photos[i], 'memory');
+              }
+            }
+          }
+        }
+      }
+
+      if (migrated > 0) {
+        await saveRoomData();
+        renderCurrentView();
+      }
+      closeModal();
+      if (failed === 0) {
+        showToast(`搬家完成！${migrated} 张旧照片已存入大相册，速度起飞`);
+      } else if (migrated > 0) {
+        showToast(`已搬运 ${migrated} 张，${failed} 张失败（请检查大相册权限）`);
+      } else {
+        showToast('搬运失败：请先在 Supabase 跑一遍开通大相册的 SQL');
+      }
     }
 
     function getWeekendCountdown() {
@@ -2391,6 +2575,7 @@
     // --- 房间管理与云同步/备份抽屉 ---
     function openRoomModal() {
       const shareUrl = `${window.location.origin}${window.location.pathname}#room=${currentRoomCode}`;
+      const legacyPhotoCount = countLegacyBase64Images();
       const statusText = isSupabaseConfigured
         ? (lastCloudError ? `● 云端同步异常（${lastCloudError}）` : '● Supabase 云端双端自动同步已开启')
         : '● 当前为单机本地保存模式（填完 Supabase 密钥即自动同步）';
@@ -2424,6 +2609,22 @@
                 <button id="btn-cloud-push" class="pill-btn py-2.5 px-3 bg-roast text-paper text-[12px] font-medium">推送本机到云端</button>
               </div>
               <p class="text-[11px] text-muted leading-snug">平时点菜传图会自动同步；如刚在电脑加完一批图，可点一次「推送本机到云端」。</p>
+            </div>
+
+            <div class="p-4 rounded-[16px] bg-cream border border-roast/[0.06] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[12px] font-semibold text-roast">云端大相册（1GB 免费空间）</p>
+                <span class="text-[11px] ${legacyPhotoCount > 0 ? 'text-terra font-medium' : 'text-[#6E8B74]'}">
+                  ${legacyPhotoCount > 0 ? `有 ${legacyPhotoCount} 张旧图待搬家` : '已全部轻量化 ✓'}
+                </span>
+              </div>
+              ${legacyPhotoCount > 0 ? `
+                <button id="btn-migrate-photos" class="pill-btn w-full py-2.5 px-3 bg-terra-soft hover:bg-terra/15 text-terra text-[12px] font-semibold">
+                  一键把 ${legacyPhotoCount} 张旧照片搬进大相册（瘦身提速）
+                </button>
+              ` : `
+                <p class="text-[11px] text-muted leading-snug">新传的菜品图与实拍纪念照会自动存入大相册，不占浏览器空间。</p>
+              `}
             </div>
           ` : ''}
 
@@ -2462,6 +2663,8 @@
       if (btnPull) btnPull.onclick = manualPullFromCloud;
       const btnPush = document.getElementById('btn-cloud-push');
       if (btnPush) btnPush.onclick = manualPushToCloud;
+      const btnMigrate = document.getElementById('btn-migrate-photos');
+      if (btnMigrate) btnMigrate.onclick = migrateLegacyPhotosToCloud;
 
       document.getElementById('btn-export-backup').onclick = exportRoomBackupFile;
       document.getElementById('input-import-backup').addEventListener('change', (e) => {
@@ -2679,15 +2882,23 @@
           showToast('每道菜最多保存 4 张实拍图哦');
           return;
         }
-        showToast('正在压缩实拍图...');
+        showToast('正在上传实拍图到云端相册...');
+        let cloudOk = 0;
+        let localFallback = 0;
         for (const file of list.slice(0, remain)) {
           try {
-            const compressed = await compressImageFile(file, 480, 0.68);
-            currentMemoryPhotos.push(compressed);
+            const res = await processImageForSave(file, 800, 0.78, 'memory');
+            currentMemoryPhotos.push(res.url);
+            if (res.storedInCloud) cloudOk += 1;
+            else localFallback += 1;
           } catch (e) {}
         }
         renderPhotoGrid();
-        showToast('实拍图已添加');
+        if (cloudOk > 0 && localFallback === 0) {
+          showToast('实拍图已存入云端大相册');
+        } else if (localFallback > 0) {
+          showToast('实拍图已添加（本地压缩模式）');
+        }
       };
 
       renderPhotoGrid();
@@ -2963,13 +3174,15 @@
           return;
         }
         try {
-          showToast('正在压缩处理图片...');
-          const compressed = await compressImageFile(file);
-          currentFormImageUrl = compressed;
-          urlInput.value = '';
-          urlInput.placeholder = '已使用上传/粘贴的图片（也可填入网址替换）';
+          showToast('正在上传图片到云端相册...');
+          const res = await processImageForSave(file, 640, 0.78, 'cover');
+          currentFormImageUrl = res.url;
+          urlInput.value = res.storedInCloud ? res.url : '';
+          urlInput.placeholder = res.storedInCloud
+            ? '已存入云端大相册（也可填入其他网址替换）'
+            : '已使用上传/粘贴的图片（也可填入网址替换）';
           refreshImgPreview();
-          showToast('图片已载入，别忘了点底部保存哦');
+          showToast(res.storedInCloud ? '已上传至大相册，别忘了点底部保存哦' : '图片已载入，别忘了点底部保存哦');
         } catch (err) {
           showToast('图片处理失败，请换一张重试');
         }
