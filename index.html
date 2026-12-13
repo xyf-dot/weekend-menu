@@ -88,6 +88,46 @@
     .toast-anim {
       animation: toastPop 0.2s ease-out forwards;
     }
+
+    /* 长按按钮防系统选中与菜单弹出 */
+    .long-press-target {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    /* 长按喷射飘浮爱心特效 */
+    @keyframes floatHeartUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--dx-mid, 0px)), -85%) scale(1.25) rotate(var(--rot, 8deg));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - var(--dy, 120px))) scale(0.95) rotate(var(--rot-end, -12deg));
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      line-height: 1;
+      will-change: transform, opacity;
+      animation: floatHeartUp 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes heartBtnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .heart-pressing {
+      animation: heartBtnPulse 0.22s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-cream text-roast antialiased selection:bg-terra-soft selection:text-terra">
@@ -396,7 +436,28 @@
     }
 
     function getDishById(dishId) {
-      return (roomData?.dishes || []).find(d => d.id === dishId) || null;
+      const dish = (roomData?.dishes || []).find(d => d.id === dishId) || null;
+      if (dish) {
+        if (!Array.isArray(dish.ingredients)) dish.ingredients = toStringArray(dish.ingredients, /[\n,，、]+/);
+        if (!Array.isArray(dish.steps)) dish.steps = toStringArray(dish.steps, /\n+/);
+        if (!Array.isArray(dish.tags)) dish.tags = toStringArray(dish.tags, /[\n,，、\s]+/);
+      }
+      return dish;
+    }
+
+    // 将字符串、对象或数组安全转换为字符串数组（兼容旧版云端菜谱数据）
+    function toStringArray(val, splitRegex = /[\n,，、]+/) {
+      const normalizeItem = (item) => {
+        if (item == null) return '';
+        if (typeof item === 'object') {
+          return Object.values(item).map(x => String(x ?? '').trim()).filter(Boolean).join(' ');
+        }
+        return String(item).trim();
+      };
+      if (Array.isArray(val)) return val.map(normalizeItem).filter(Boolean);
+      if (typeof val === 'string') return val.split(splitRegex).map(s => s.trim()).filter(Boolean);
+      if (val && typeof val === 'object') return Object.values(val).map(normalizeItem).filter(Boolean);
+      return [];
     }
 
     // 汇总每道菜的历史战绩（做过次数、最高档位、历次实拍与点评）
@@ -710,8 +771,27 @@
     function upgradeRoomCatalogIfNeeded(data) {
       if (!data) return;
       if (!Array.isArray(data.dishes)) data.dishes = JSON.parse(JSON.stringify(DEFAULT_DISHES));
+      data.dishes.forEach(d => {
+        if (!d || typeof d !== 'object') return;
+        d.ingredients = toStringArray(d.ingredients, /[\n,，、]+/);
+        d.steps = toStringArray(d.steps, /\n+/);
+        d.tags = toStringArray(d.tags, /[\n,，、\s]+/);
+      });
       if (!Array.isArray(data.weekendList)) data.weekendList = [];
+      data.weekendList.forEach(w => {
+        if (!w || typeof w !== 'object') return;
+        if (!Array.isArray(w.photos)) w.photos = w.photos ? [String(w.photos)] : [];
+      });
       if (!Array.isArray(data.weekHistory)) data.weekHistory = [];
+      data.weekHistory.forEach(h => {
+        if (!h || typeof h !== 'object') return;
+        if (!Array.isArray(h.items)) h.items = [];
+        h.items.forEach(it => {
+          if (it && typeof it === 'object' && !Array.isArray(it.photos)) {
+            it.photos = it.photos ? [String(it.photos)] : [];
+          }
+        });
+      });
     }
 
     function updateSyncDot(state) {
@@ -1119,11 +1199,12 @@
       const dishes = (roomData.dishes || []).filter(d => {
         const matchCat = selectedCategory === '全部' || d.category === selectedCategory;
         const q = searchQuery.trim().toLowerCase();
-        const matchQ = !q || d.name.toLowerCase().includes(q) || (d.tags || []).some(t => t.toLowerCase().includes(q));
+        const tagsList = toStringArray(d.tags, /[\n,，、\s]+/);
+        const matchQ = !q || String(d.name || '').toLowerCase().includes(q) || tagsList.some(t => t.toLowerCase().includes(q));
         return matchCat && matchQ;
       });
 
-      const weekendDishIds = new Set((roomData.weekendList || []).map(w => w.dishId));
+      const weekendMap = new Map((roomData.weekendList || []).map(w => [w.dishId, w]));
 
       container.innerHTML = `
         <div class="space-y-4">
@@ -1150,7 +1231,9 @@
           ${dishes.length ? `
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
               ${dishes.map(dish => {
-                const inWeekend = weekendDishIds.has(dish.id);
+                const wkItem = weekendMap.get(dish.id);
+                const inWeekend = Boolean(wkItem);
+                const expVal = wkItem ? (wkItem.expectation ?? wkItem.craveCount ?? 1) : 0;
                 const stats = getDishStats(dish.id);
                 const tierMeta = getTierMeta(stats.bestTier);
                 return `
@@ -1177,14 +1260,15 @@
                           ${stats.cookCount > 0 ? `<span class="text-terra font-medium">· 做过 ${stats.cookCount} 次</span>` : ''}
                         </div>
                       </div>
-                      <button type="button" data-add-weekend="${escapeHtml(dish.id)}"
-                        class="pill-btn w-full py-1.5 text-[12px] font-semibold ${
+                      <button type="button" data-toggle-weekend="${escapeHtml(dish.id)}"
+                        class="long-press-target pill-btn w-full py-1.5 px-2 text-[11px] sm:text-[12px] font-semibold ${
                           inWeekend
                             ? 'bg-terra-soft text-terra border border-terra/25'
                             : 'bg-oat text-roast hover:bg-roast hover:text-paper'
                         }">
-                        ${inWeekend ? '✓ 已在清单 (+1 想吃)' : '＋ 加入周末清单'}
+                        ${inWeekend ? `✓ 已选 · ❤️ <span data-exp-num>${expVal}</span>` : '＋ 加入周末清单'}
                       </button>
+                      ${inWeekend ? `<p class="text-[10px] text-center text-muted -mt-1">轻点取消 · 长按狂加期待</p>` : ''}
                     </div>
                   </article>
                 `;
@@ -1224,8 +1308,41 @@
         el.onclick = () => openDishDetailModal(el.dataset.openDish);
       });
 
-      container.querySelectorAll('[data-add-weekend]').forEach(btn => {
-        btn.onclick = () => addDishToWeekend(btn.dataset.addWeekend);
+      container.querySelectorAll('[data-toggle-weekend]').forEach(btn => {
+        const dishId = btn.dataset.toggleWeekend;
+        bindHeartLongPress(btn, {
+          onShortClick: () => toggleDishInWeekend(dishId),
+          onHeartTick: (x, y) => {
+            let item = (roomData.weekendList || []).find(w => w.dishId === dishId);
+            if (!item) {
+              item = {
+                id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                dishId,
+                craveCount: 1,
+                expectation: 1,
+                completed: false,
+                photos: [],
+                tier: '',
+                review: '',
+                addedAt: Date.now()
+              };
+              roomData.weekendList.unshift(item);
+              btn.className = 'long-press-target pill-btn w-full py-1.5 px-2 text-[11px] sm:text-[12px] font-semibold bg-terra-soft text-terra border border-terra/25 heart-pressing';
+              btn.innerHTML = `✓ 已选 · ❤️ <span data-exp-num>1</span>`;
+            } else {
+              const nextExp = (item.expectation ?? item.craveCount ?? 1) + 1;
+              item.expectation = nextExp;
+              item.craveCount = nextExp;
+              const numEl = btn.querySelector('[data-exp-num]');
+              if (numEl) numEl.textContent = String(nextExp);
+            }
+            spawnFloatingHeart(x, y, 2);
+          },
+          onLongPressEnd: async () => {
+            renderCurrentView();
+            await saveRoomData();
+          }
+        });
       });
 
       const emptyAdd = document.getElementById('btn-empty-add');
@@ -1234,7 +1351,10 @@
 
     // --- 视图 2：周末清单 ---
     function renderWeekendView(container) {
-      const list = [...(roomData.weekendList || [])].sort((a, b) => (Number(a.completed) - Number(b.completed)) || (b.craveCount - a.craveCount));
+      const list = [...(roomData.weekendList || [])].sort((a, b) =>
+        (Number(a.completed) - Number(b.completed)) ||
+        ((b.expectation ?? b.craveCount ?? 1) - (a.expectation ?? a.craveCount ?? 1))
+      );
       const completedCount = list.filter(i => i.completed).length;
 
       container.innerHTML = `
@@ -1256,6 +1376,8 @@
               ${list.map(item => {
                 const dish = getDishById(item.dishId) || { name: '已删除菜品', emoji: '🍽️', category: '其他', imageUrl: '' };
                 const tierMeta = getTierMeta(item.tier);
+                const expVal = item.expectation ?? item.craveCount ?? 1;
+                const heatLabel = getExpectationLabel(expVal);
                 return `
                   <div class="card-soft rounded-[22px] p-3.5 space-y-3 ${item.completed ? 'opacity-90 bg-cream/60' : ''}">
                     <div class="flex gap-3">
@@ -1272,8 +1394,8 @@
                         </div>
 
                         <div class="flex items-center flex-wrap gap-1.5 mt-2">
-                          <button type="button" data-crave-wk="${escapeHtml(item.id)}" class="pill-btn px-2.5 py-1 bg-terra-soft text-terra text-[11px] font-bold">
-                            🔥 想吃 +${item.craveCount || 1}
+                          <button type="button" data-crave-wk="${escapeHtml(item.id)}" class="long-press-target pill-btn px-2.5 py-1 bg-terra-soft text-terra text-[11px] font-bold border border-terra/20">
+                            ❤️ 期待 <span data-exp-num>${expVal}</span>${heatLabel ? ` · <span data-heat-label>${heatLabel}</span>` : ''}
                           </button>
                           <button type="button" data-toggle-done="${escapeHtml(item.id)}" class="pill-btn px-2.5 py-1 text-[11px] font-semibold ${
                             item.completed ? 'bg-sage text-paper' : 'bg-oat text-taupe'
@@ -1284,6 +1406,7 @@
                             📸 实拍 / 点评
                           </button>
                         </div>
+                        <p class="text-[10px] text-muted mt-1">💡 长按「❤️ 期待」可连续喷射爱心狂加期待值</p>
                       </div>
                     </div>
 
@@ -1328,14 +1451,37 @@
         el.onclick = () => openDishDetailModal(el.dataset.openDish);
       });
       container.querySelectorAll('[data-crave-wk]').forEach(btn => {
-        btn.onclick = async () => {
-          const item = roomData.weekendList.find(w => w.id === btn.dataset.craveWk);
-          if (item) {
-            item.craveCount = (item.craveCount || 1) + 1;
+        const wkId = btn.dataset.craveWk;
+        const boostOnce = (x, y, heartCount = 1) => {
+          const item = roomData.weekendList.find(w => w.id === wkId);
+          if (!item) return;
+          const nextExp = (item.expectation ?? item.craveCount ?? 1) + 1;
+          item.expectation = nextExp;
+          item.craveCount = nextExp;
+          const numEl = btn.querySelector('[data-exp-num]');
+          if (numEl) numEl.textContent = String(nextExp);
+          const heatEl = btn.querySelector('[data-heat-label]');
+          const nextHeat = getExpectationLabel(nextExp);
+          if (heatEl) {
+            heatEl.textContent = nextHeat;
+          } else if (nextHeat) {
+            btn.innerHTML = `❤️ 期待 <span data-exp-num>${nextExp}</span> · <span data-heat-label>${nextHeat}</span>`;
+          }
+          spawnFloatingHeart(x, y, heartCount);
+        };
+
+        bindHeartLongPress(btn, {
+          onShortClick: async (x, y) => {
+            boostOnce(x, y, 2);
+            renderCurrentView();
+            await saveRoomData();
+          },
+          onHeartTick: (x, y) => boostOnce(x, y, 2),
+          onLongPressEnd: async () => {
             renderCurrentView();
             await saveRoomData();
           }
-        };
+        });
       });
       container.querySelectorAll('[data-toggle-done]').forEach(btn => {
         btn.onclick = async () => {
@@ -1495,20 +1641,165 @@
     }
 
     // =========================================================
-    // 8. 业务交互：点菜、归档、随机选菜
+    // 8. 业务交互：点菜、取消、长按爱心特效、归档、随机选菜
     // =========================================================
-    async function addDishToWeekend(dishId) {
+    function getExpectationLabel(val) {
+      if (val >= 30) return '非吃不可';
+      if (val >= 15) return '馋哭了';
+      if (val >= 6) return '超想吃';
+      return '';
+    }
+
+    function spawnFloatingHeart(x, y, count = 1) {
+      const emojis = ['❤️', '🧡', '💖', '💗', '🔥', '✨'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'floating-heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const jitterX = (Math.random() - 0.5) * 28;
+        const dxMid = (Math.random() - 0.5) * 34;
+        const dx = (Math.random() - 0.5) * 86;
+        const dy = 90 + Math.random() * 75;
+        const rot = (Math.random() - 0.5) * 26;
+        const rotEnd = (Math.random() - 0.5) * 44;
+        const size = 18 + Math.floor(Math.random() * 14);
+        el.style.left = `${x + jitterX}px`;
+        el.style.top = `${y - 8}px`;
+        el.style.fontSize = `${size}px`;
+        el.style.setProperty('--dx-mid', `${dxMid}px`);
+        el.style.setProperty('--dx', `${dx}px`);
+        el.style.setProperty('--dy', `${dy}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--rot-end', `${rotEnd}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    // 统一封装：短按 vs 长按持续喷射爱心（兼容手机触摸与电脑鼠标）
+    function bindHeartLongPress(btn, { onShortClick, onHeartTick, onLongPressEnd }) {
+      let pressTimer = null;
+      let repeatTimer = null;
+      let isLongPressing = false;
+      let suppressNextClick = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const getCoords = (e) => {
+        if (typeof e.clientX === 'number' && (e.clientX || e.clientY)) {
+          return { x: e.clientX, y: e.clientY };
+        }
+        const rect = btn.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      };
+
+      const stopPress = async (shouldFinish) => {
+        clearTimeout(pressTimer);
+        clearInterval(repeatTimer);
+        pressTimer = null;
+        repeatTimer = null;
+        btn.classList.remove('heart-pressing');
+        if (isLongPressing) {
+          isLongPressing = false;
+          if (shouldFinish && onLongPressEnd) {
+            await onLongPressEnd();
+          }
+        }
+      };
+
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const pt = getCoords(e);
+        lastX = pt.x;
+        lastY = pt.y;
+        isLongPressing = false;
+        suppressNextClick = false;
+
+        pressTimer = setTimeout(() => {
+          isLongPressing = true;
+          suppressNextClick = true;
+          btn.classList.add('heart-pressing');
+          if (navigator.vibrate) {
+            try { navigator.vibrate(14); } catch (err) {}
+          }
+          onHeartTick(lastX, lastY);
+          repeatTimer = setInterval(() => {
+            if (navigator.vibrate) {
+              try { navigator.vibrate(8); } catch (err) {}
+            }
+            onHeartTick(lastX, lastY);
+          }, 105);
+        }, 240);
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (isLongPressing) {
+          const pt = getCoords(e);
+          lastX = pt.x;
+          lastY = pt.y;
+        }
+      });
+
+      btn.addEventListener('pointerup', () => stopPress(true));
+      btn.addEventListener('pointercancel', () => stopPress(true));
+      btn.addEventListener('pointerleave', () => {
+        if (isLongPressing) stopPress(true);
+        else clearTimeout(pressTimer);
+      });
+
+      btn.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        const pt = getCoords(e);
+        if (onShortClick) onShortClick(pt.x, pt.y);
+      });
+    }
+
+    async function toggleDishInWeekend(dishId) {
       if (!roomData) return;
-      const existing = roomData.weekendList.find(w => w.dishId === dishId);
-      if (existing) {
-        existing.craveCount = (existing.craveCount || 1) + 1;
-        showToast(`想吃 +1（当前 ${existing.craveCount} 次）`);
+      const idx = roomData.weekendList.findIndex(w => w.dishId === dishId);
+      const dish = getDishById(dishId);
+      if (idx >= 0) {
+        roomData.weekendList.splice(idx, 1);
+        showToast(`已取消「${dish?.name || '菜品'}」`);
       } else {
         roomData.weekendList.unshift({
           id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           dishId,
           craveCount: 1,
-          expectation: 4,
+          expectation: 1,
+          completed: false,
+          photos: [],
+          tier: '',
+          review: '',
+          addedAt: Date.now()
+        });
+        showToast(`已加入周末清单，长按可狂加期待值 ❤️`);
+      }
+      renderCurrentView();
+      await saveRoomData();
+    }
+
+    async function addDishToWeekend(dishId) {
+      if (!roomData) return;
+      const existing = roomData.weekendList.find(w => w.dishId === dishId);
+      if (existing) {
+        const nextExp = (existing.expectation ?? existing.craveCount ?? 1) + 1;
+        existing.expectation = nextExp;
+        existing.craveCount = nextExp;
+        showToast(`期待值 +1（当前 ❤️ ${nextExp}）`);
+      } else {
+        roomData.weekendList.unshift({
+          id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dishId,
+          craveCount: 1,
+          expectation: 1,
           completed: false,
           photos: [],
           tier: '',
@@ -1583,90 +1874,107 @@
     // 9. 菜品详情、编辑/新建菜品（含大相册找回）
     // =========================================================
     function openDishDetailModal(dishId) {
-      const dish = getDishById(dishId);
-      if (!dish) return;
-      const stats = getDishStats(dish.id);
+      try {
+        const dish = getDishById(dishId);
+        if (!dish) return;
+        const stats = getDishStats(dish.id);
+        const ingredientsList = toStringArray(dish.ingredients, /[\n,，、]+/);
+        const stepsList = toStringArray(dish.steps, /\n+/);
+        dish.ingredients = ingredientsList;
+        dish.steps = stepsList;
+        const inWeekend = (roomData.weekendList || []).some(w => w.dishId === dish.id);
 
-      openModal(`
-        <div class="relative h-52 bg-oat shrink-0 flex items-center justify-center overflow-hidden">
-          ${dish.imageUrl ? `<img src="${escapeHtml(dish.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-6xl">${escapeHtml(dish.emoji || '🍽️')}</span>`}
-          <button id="btn-close-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-roast/60 text-paper flex items-center justify-center backdrop-blur-sm">✕</button>
-          <span class="absolute bottom-3 left-4 px-2.5 py-1 rounded-full bg-roast/70 text-paper text-[11px] font-medium backdrop-blur-sm">${escapeHtml(dish.category)} · ${escapeHtml(dish.time || '20分钟')}</span>
-        </div>
+        openModal(`
+          <div class="relative h-52 bg-oat shrink-0 flex items-center justify-center overflow-hidden">
+            ${dish.imageUrl ? `<img src="${escapeHtml(dish.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-6xl">${escapeHtml(dish.emoji || '🍽️')}</span>`}
+            <button id="btn-close-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-roast/60 text-paper flex items-center justify-center backdrop-blur-sm">✕</button>
+            <span class="absolute bottom-3 left-4 px-2.5 py-1 rounded-full bg-roast/70 text-paper text-[11px] font-medium backdrop-blur-sm">${escapeHtml(dish.category)} · ${escapeHtml(dish.time || '20分钟')}</span>
+            <button id="btn-quick-upload-cover" type="button" class="pill-btn absolute bottom-3 right-4 px-3 py-1.5 bg-paper/95 text-roast text-[12px] font-semibold shadow-md">📷 上传图片 / 改做法</button>
+          </div>
 
-        <div class="p-5 overflow-y-auto flex-1 space-y-5 pb-safe">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-[20px] font-bold text-roast">${escapeHtml(dish.name)}</h3>
-              ${stats.cookCount > 0 ? `<p class="text-[12px] text-terra font-medium mt-0.5">你们一起做过 ${stats.cookCount} 次${stats.bestTier ? ` · 最高评价「${stats.bestTier}」` : ''}</p>` : ''}
+          <div class="p-5 overflow-y-auto flex-1 space-y-5 pb-safe">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-[20px] font-bold text-roast">${escapeHtml(dish.name)}</h3>
+                ${stats.cookCount > 0 ? `<p class="text-[12px] text-terra font-medium mt-0.5">你们一起做过 ${stats.cookCount} 次${stats.bestTier ? ` · 最高评价「${stats.bestTier}」` : ''}</p>` : ''}
+              </div>
+              <button id="btn-edit-this-dish" type="button" class="pill-btn px-3.5 py-1.5 bg-terra-soft text-terra text-[12px] font-semibold shrink-0">✏️ 上传图片 / 改做法</button>
             </div>
-            <button id="btn-edit-this-dish" type="button" class="pill-btn px-3.5 py-1.5 bg-oat text-roast text-[12px] font-semibold shrink-0">✏️ 编辑 / 换图</button>
-          </div>
 
-          <div class="space-y-2">
-            <h4 class="text-[13px] font-bold text-roast">🥕 准备食材</h4>
-            <div class="flex flex-wrap gap-1.5">
-              ${(dish.ingredients || []).length ? dish.ingredients.map(i => `<span class="px-2.5 py-1 rounded-xl bg-cream border border-roast/10 text-[12px] text-taupe">${escapeHtml(i)}</span>`).join('') : '<span class="text-[12px] text-muted">暂未填写食材</span>'}
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <h4 class="text-[13px] font-bold text-roast">👨‍🍳 做法步骤</h4>
-            <ol class="space-y-2">
-              ${(dish.steps || []).length ? dish.steps.map((s, idx) => `
-                <li class="flex gap-2.5 text-[13px] text-taupe leading-relaxed">
-                  <span class="w-5 h-5 rounded-full bg-terra-soft text-terra text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                  <span>${escapeHtml(s)}</span>
-                </li>
-              `).join('') : '<li class="text-[12px] text-muted">暂未填写步骤</li>'}
-            </ol>
-          </div>
-
-          ${stats.records.length ? `
-            <div class="space-y-2 pt-2 border-t border-roast/[0.08]">
-              <h4 class="text-[13px] font-bold text-roast">📸 历次实拍与心得</h4>
-              <div class="space-y-2">
-                ${stats.records.map(r => {
-                  const tm = getTierMeta(r.tier);
-                  return `
-                    <div class="p-3 rounded-2xl bg-cream space-y-1.5">
-                      <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-muted">${escapeHtml(r.weekLabel)}</span>
-                        ${tm ? `<span class="px-2 py-0.5 rounded-full font-bold ${tm.bg}">${tm.label}</span>` : ''}
-                      </div>
-                      ${r.review ? `<p class="text-[12px] text-taupe">${escapeHtml(r.review)}</p>` : ''}
-                      ${r.photos.length ? `
-                        <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
-                          ${r.photos.map(u => `<img data-lightbox="${escapeHtml(u)}" src="${escapeHtml(u)}" class="cursor-pointer w-14 h-14 rounded-xl object-cover shrink-0" />`).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `;
-                }).join('')}
+            <div class="space-y-2">
+              <h4 class="text-[13px] font-bold text-roast">🥕 准备食材</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${ingredientsList.length ? ingredientsList.map(i => `<span class="px-2.5 py-1 rounded-xl bg-cream border border-roast/10 text-[12px] text-taupe">${escapeHtml(i)}</span>`).join('') : '<span class="text-[12px] text-muted">暂未填写食材</span>'}
               </div>
             </div>
-          ` : ''}
-        </div>
 
-        <div class="p-4 border-t border-roast/[0.08] bg-paper shrink-0 pb-safe">
-          <button id="btn-detail-add-wk" type="button" class="pill-btn w-full py-3 bg-terra text-paper text-[14px] font-semibold">＋ 加入本周末清单</button>
-        </div>
-      `);
+            <div class="space-y-2">
+              <h4 class="text-[13px] font-bold text-roast">👨‍🍳 做法步骤</h4>
+              <ol class="space-y-2">
+                ${stepsList.length ? stepsList.map((s, idx) => `
+                  <li class="flex gap-2.5 text-[13px] text-taupe leading-relaxed">
+                    <span class="w-5 h-5 rounded-full bg-terra-soft text-terra text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span>${escapeHtml(s)}</span>
+                  </li>
+                `).join('') : '<li class="text-[12px] text-muted">暂未填写步骤</li>'}
+              </ol>
+            </div>
 
-      document.getElementById('btn-close-modal').onclick = closeModal;
-      document.getElementById('btn-edit-this-dish').onclick = () => openDishFormModal(dish);
-      document.getElementById('btn-detail-add-wk').onclick = async () => {
-        closeModal();
-        await addDishToWeekend(dish.id);
-      };
-      document.querySelectorAll('#modal-panel [data-lightbox]').forEach(img => {
-        img.onclick = () => openPhotoLightbox(img.dataset.lightbox, dish.name);
-      });
+            ${stats.records.length ? `
+              <div class="space-y-2 pt-2 border-t border-roast/[0.08]">
+                <h4 class="text-[13px] font-bold text-roast">📸 历次实拍与心得</h4>
+                <div class="space-y-2">
+                  ${stats.records.map(r => {
+                    const tm = getTierMeta(r.tier);
+                    const recordPhotos = Array.isArray(r.photos) ? r.photos : [];
+                    return `
+                      <div class="p-3 rounded-2xl bg-cream space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="text-muted">${escapeHtml(r.weekLabel)}</span>
+                          ${tm ? `<span class="px-2 py-0.5 rounded-full font-bold ${tm.bg}">${tm.label}</span>` : ''}
+                        </div>
+                        ${r.review ? `<p class="text-[12px] text-taupe">${escapeHtml(r.review)}</p>` : ''}
+                        ${recordPhotos.length ? `
+                          <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
+                            ${recordPhotos.map(u => `<img data-lightbox="${escapeHtml(u)}" src="${escapeHtml(u)}" class="cursor-pointer w-14 h-14 rounded-xl object-cover shrink-0" />`).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="p-4 border-t border-roast/[0.08] bg-paper shrink-0 pb-safe">
+            <button id="btn-detail-add-wk" type="button" class="pill-btn w-full py-3 text-[14px] font-semibold ${
+              inWeekend ? 'bg-oat text-roast' : 'bg-terra text-paper'
+            }">${inWeekend ? '✓ 已在周末清单（点此取消）' : '＋ 加入本周末清单'}</button>
+          </div>
+        `);
+
+        document.getElementById('btn-close-modal').onclick = closeModal;
+        document.getElementById('btn-edit-this-dish').onclick = () => openDishFormModal(dish);
+        document.getElementById('btn-quick-upload-cover').onclick = () => openDishFormModal(dish);
+        document.getElementById('btn-detail-add-wk').onclick = async () => {
+          closeModal();
+          await toggleDishInWeekend(dish.id);
+        };
+        document.querySelectorAll('#modal-panel [data-lightbox]').forEach(img => {
+          img.onclick = () => openPhotoLightbox(img.dataset.lightbox, dish.name);
+        });
+      } catch (err) {
+        console.error('openDishDetailModal error:', err);
+        showToast('打开菜品详情失败，请重试');
+      }
     }
 
     function openDishFormModal(existingDish) {
       const isEdit = Boolean(existingDish);
       let currentFormImageUrl = existingDish?.imageUrl || '';
+      const ingredientsText = toStringArray(existingDish?.ingredients, /[\n,，、]+/).join('\n');
+      const stepsText = toStringArray(existingDish?.steps, /\n+/).join('\n');
 
       openModal(`
         <div class="px-5 pt-5 pb-3 border-b border-roast/[0.08] flex items-center justify-between shrink-0">
@@ -1732,13 +2040,13 @@
           <div>
             <label class="block text-[12px] font-semibold text-taupe mb-1">食材（每行一个或用逗号隔开）</label>
             <textarea id="f-ingredients" rows="3" placeholder="排骨 500g&#10;生姜 3片"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-roast/10 text-[13px]">${escapeHtml((existingDish?.ingredients || []).join('\n'))}</textarea>
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-roast/10 text-[13px]">${escapeHtml(ingredientsText)}</textarea>
           </div>
 
           <div>
             <label class="block text-[12px] font-semibold text-taupe mb-1">做法步骤（每行一步）</label>
             <textarea id="f-steps" rows="4" placeholder="1. 排骨焯水洗净&#10;2. 小火慢炖30分钟"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-roast/10 text-[13px]">${escapeHtml((existingDish?.steps || []).join('\n'))}</textarea>
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-roast/10 text-[13px]">${escapeHtml(stepsText)}</textarea>
           </div>
 
           <div class="flex items-center gap-2.5 pt-2">
